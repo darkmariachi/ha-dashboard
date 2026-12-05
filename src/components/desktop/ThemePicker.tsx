@@ -3,6 +3,8 @@ import { useEffect } from "react";
 import { DESKTOP_THEMES, type DesktopTheme } from "./themes";
 import doodles from "./doodles.svg";
 import palms from "./palms.svg";
+import aeroHills from "./aero.svg";
+import bubbles from "./bubbles.svg";
 
 /** Fonts per theme, for the preview cards (the real ones live in themes.css). */
 const PREVIEW_FONT: Record<string, { title: string; body: string; num: string; upper: boolean }> = {
@@ -14,6 +16,7 @@ const PREVIEW_FONT: Record<string, { title: string; body: string; num: string; u
   hextech: { title: "Cinzel Variable", body: "Barlow", num: "Barlow", upper: true },
   ocarina: { title: "Uncial Antiqua", body: "Nunito Variable", num: "Nunito Variable", upper: false },
   claude: { title: "Source Serif 4 Variable", body: "DM Sans Variable", num: "DM Sans Variable", upper: false },
+  aero: { title: "Segoe UI, Nunito Variable", body: "Segoe UI, Nunito Variable", num: "Segoe UI, Nunito Variable", upper: false },
   frost: { title: "Josefin Sans Variable", body: "Josefin Sans Variable", num: "Josefin Sans Variable", upper: true },
 };
 
@@ -32,6 +35,7 @@ function Preview({ t }: { t: DesktopTheme }) {
     ocarina: { radius: 12, clip: undefined },
     frost: { radius: 0, clip: undefined },
     claude: { radius: 14, clip: undefined },
+    aero: { radius: 12, clip: undefined },
   }[t.id] ?? { radius: 8, clip: undefined };
   const bg =
     t.id === "vice"
@@ -40,6 +44,8 @@ function Preview({ t }: { t: DesktopTheme }) {
         ? `url(${palms}) center bottom / 260% auto no-repeat, radial-gradient(120px 120px at 65% 92%, #ffc35a, #ff7a3d 45%, transparent 70%), linear-gradient(180deg, #0b0a24, #4a1259 50%, #f0603f 85%, #ffb056)`
       : t.id === "hextech"
         ? `radial-gradient(260px 120px at 50% -20%, rgba(3,151,171,.35), transparent), ${p.bg}`
+        : t.id === "aero"
+          ? `url(${bubbles}) 0 0 / 200px auto, url(${aeroHills}) center bottom / 260% auto no-repeat, radial-gradient(90px 90px at 10% 0%, #fff, transparent 70%), linear-gradient(180deg, #2a8fe0, #8fd6fb 55%, #e8fbff)`
         : t.id === "claude"
           ? `url(${doodles}) center / 300% no-repeat, ${p.bg}`
           : t.id === "ocarina"
@@ -64,9 +70,14 @@ function Preview({ t }: { t: DesktopTheme }) {
             t.id === "hextech" || t.id === "ocarina" ? "#a8892f" : t.id === "netrunner" ? "rgba(252,238,10,.35)" : t.id === "frost" ? "transparent" : p.line,
           borderTopColor: t.id === "frost" ? "rgba(230,226,215,.5)" : undefined,
           borderBottomColor: t.id === "frost" ? "rgba(230,226,215,.5)" : undefined,
-          backdropFilter: t.id === "vice" || t.id === "sunshine" ? "blur(6px)" : undefined,
+          backdropFilter: t.id === "vice" || t.id === "sunshine" || t.id === "aero" ? "blur(6px)" : undefined,
           borderTop: t.id === "sunshine" ? "2px solid #ff8a3d" : undefined,
-          boxShadow: t.id === "vice" ? "0 0 22px -8px #ff3f9f" : undefined,
+          boxShadow:
+            t.id === "vice"
+              ? "0 0 22px -8px #ff3f9f"
+              : t.id === "aero"
+                ? "inset 0 18px 18px -10px rgba(255,255,255,.9), 0 6px 16px -8px rgba(0,70,140,.6)"
+                : undefined,
         }}
       >
         <div className="flex items-center gap-2">
@@ -76,7 +87,7 @@ function Preview({ t }: { t: DesktopTheme }) {
               height: t.id === "hextech" ? 7 : 12,
               background: primary,
               transform: t.id === "hextech" ? "rotate(45deg)" : t.id === "tactical" ? "skewX(-18deg)" : undefined,
-              borderRadius: t.id === "vice" ? 99 : 0,
+              borderRadius: t.id === "vice" || t.id === "aero" ? 99 : 0,
               boxShadow: t.id === "claude" ? undefined : `0 0 8px ${primary}`,
             }}
           />
@@ -87,7 +98,7 @@ function Preview({ t }: { t: DesktopTheme }) {
               letterSpacing: t.id === "frost" ? "0.3em" : f.upper ? "0.14em" : "0.02em",
               textTransform: f.upper ? "uppercase" : "none",
               color:
-                t.id === "netrunner" || t.id === "ocarina" ? p.amber : t.id === "sunshine" ? "#ffa63d" : t.id === "hextech" ? "#c8aa6e" : t.id === "vice" ? "#ff6fb5" : p.text,
+                t.id === "netrunner" || t.id === "ocarina" ? p.amber : t.id === "sunshine" ? "#ffa63d" : t.id === "aero" ? "#0e4a7e" : t.id === "hextech" ? "#c8aa6e" : t.id === "vice" ? "#ff6fb5" : p.text,
               textShadow: t.id === "vice" ? "0 0 10px #ff3f9f" : t.id === "netrunner" ? "2px 0 rgba(255,42,109,.7), -2px 0 rgba(0,240,255,.5)" : undefined,
               fontWeight: t.id === "hextech" || t.id === "netrunner" ? 700 : t.id === "frost" ? 300 : 400,
             }}
@@ -108,7 +119,7 @@ function Preview({ t }: { t: DesktopTheme }) {
                 height: [18, 28, 12, 34, 22, 16][i],
                 background: c,
                 boxShadow: t.id === "claude" ? undefined : `0 0 6px ${c}88`,
-                borderRadius: t.id === "vice" || t.id === "claude" ? 4 : t.id === "sunshine" ? 2 : 0,
+                borderRadius: t.id === "vice" || t.id === "claude" ? 4 : t.id === "aero" ? "4px 4px 2px 2px" : t.id === "sunshine" ? 2 : 0,
               }}
             />
           ))}

@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 520" preserveAspectRatio="xMidYMax slice">
+  <defs>
+    <linearGradient id="hillBack" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#9be15d"/>
+      <stop offset="1" stop-color="#3f9d2f"/>
+    </linearGradient>
+    <linearGradient id="hillMid" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#b6f06a"/>
+      <stop offset="0.45" stop-color="#5cc23a"/>
+      <stop offset="1" stop-color="#23801f"/>
+    </linearGradient>
+    <linearGradient id="hillFront" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#8fe04a"/>
+      <stop offset="0.5" stop-color="#3da82a"/>
+      <stop offset="1" stop-color="#1b6b1a"/>
+    </linearGradient>
+    <linearGradient id="sheen" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.75"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="ribbon" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0"/>
+      <stop offset="0.35" stop-color="#ffffff" stop-opacity="0.55"/>
+      <stop offset="0.7" stop-color="#bff6ff" stop-opacity="0.35"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="water" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#7fdcff" stop-opacity="0.9"/>
+      <stop offset="1" stop-color="#1e9fd8" stop-opacity="0.9"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Light swooshes across the sky -->
+  <path d="M-50 210 C 300 90, 700 300, 1100 150 S 1550 120, 1700 60" fill="none" stroke="url(#ribbon)" stroke-width="26" stroke-linecap="round"/>
+  <path d="M-50 250 C 350 140, 760 330, 1150 200 S 1560 170, 1700 110" fill="none" stroke="url(#ribbon)" stroke-width="8" stroke-linecap="round" opacity="0.8"/>
+  <path d="M-50 160 C 260 230, 620 60, 980 140 S 1450 260, 1700 180" fill="none" stroke="url(#ribbon)" stroke-width="4" stroke-linecap="round" opacity="0.7"/>
+
+  <!-- Back hills -->
+  <path d="M0 360 C 220 290, 420 300, 640 340 S 1060 280, 1300 320 S 1520 330, 1600 300 L1600 520 L0 520 Z" fill="url(#hillBack)" opacity="0.85"/>
+  <!-- A calm lake on the right -->
+  <path d="M1020 420 C 1150 395, 1420 395, 1600 410 L1600 470 C 1400 480, 1150 470, 1020 455 Z" fill="url(#water)"/>
+  <path d="M1080 418 C 1200 405, 1380 404, 1540 412" fill="none" stroke="#ffffff" stroke-opacity="0.7" stroke-width="3" stroke-linecap="round"/>
+  <!-- Middle hill -->
+  <path d="M0 410 C 200 350, 460 350, 720 400 S 1000 450, 1120 470 L1120 520 L0 520 Z" fill="url(#hillMid)"/>
+  <path d="M40 405 C 220 360, 440 362, 640 392" fill="none" stroke="url(#sheen)" stroke-width="10" stroke-linecap="round" opacity="0.8"/>
+  <!-- Front hill -->
+  <path d="M600 520 C 820 430, 1120 420, 1360 445 S 1560 460, 1600 450 L1600 520 Z" fill="url(#hillFront)"/>
+  <path d="M760 478 C 920 440, 1140 432, 1340 450" fill="none" stroke="#ffffff" stroke-opacity="0.5" stroke-width="6" stroke-linecap="round"/>
+
+  <!-- Grass blades -->
+  <g stroke="#2f8f22" stroke-width="3" stroke-linecap="round" fill="none" opacity="0.8">
+    <path d="M90 520 Q 96 480 84 450"/><path d="M104 520 Q 106 485 118 462"/><path d="M120 520 Q 118 490 132 476"/>
+    <path d="M300 520 Q 296 482 310 458"/><path d="M314 520 Q 322 490 316 470"/>
+    <path d="M1460 520 Q 1452 488 1466 466"/><path d="M1476 520 Q 1480 492 1494 478"/><path d="M1446 520 Q 1440 496 1428 482"/>
+  </g>
+
+  <!-- A small sapling -->
+  <g transform="translate(470 360)">
+    <path d="M0 40 C 2 20, -2 8, 0 -10" stroke="#3a7a20" stroke-width="4" fill="none" stroke-linecap="round"/>
+    <path d="M0 -6 C -26 -22, -34 -2, -4 4 Z" fill="#6fd13a"/>
+    <path d="M0 -10 C 24 -30, 38 -8, 4 0 Z" fill="#86e04a"/>
+    <path d="M-20 -12 C -14 -14, -8 -10, -4 -4" stroke="#ffffff" stroke-opacity="0.6" stroke-width="2" fill="none"/>
+  </g>
+</svg>
