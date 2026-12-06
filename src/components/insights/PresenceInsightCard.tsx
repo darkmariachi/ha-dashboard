@@ -7,7 +7,7 @@ import { useHa } from "../../ha/HaProvider";
 import { useNow } from "../../lib/useNow";
 import { useStateHistory } from "../home/useStateHistory";
 import { DAYS, dayStarts, hm } from "../devices/screenTime";
-import { minutesPerDay, spansIn } from "./history";
+import { homeSpans, overlap, segments } from "./presenceHistory";
 import { PresenceHistorySheet } from "./PresenceHistorySheet";
 
 const HOME_GREEN = "#2fbf78";
@@ -104,8 +104,10 @@ export function PresenceInsightCard({ index = 0 }: { index?: number }) {
           const name = (person.attributes.friendly_name as string | undefined) ?? id.split(".")[1];
           const picture = person.attributes.entity_picture as string | undefined;
           const points = history?.[id] ?? [];
-          const spans = spansIn(points, "home", starts[0], t);
-          const days = minutesPerDay(points, "home", starts, t);
+          // Same cleanup as the history sheet: restarts and short Wi-Fi drops
+          // don't count as being away.
+          const spans = homeSpans(segments(points, starts[0], t));
+          const days = starts.map((s, i) => overlap(spans, s, i + 1 < starts.length ? starts[i + 1] : t) / 60000);
           const weekAvg = days.slice(0, -1).reduce((a, b) => a + b, 0) / (DAYS - 1);
 
           return (

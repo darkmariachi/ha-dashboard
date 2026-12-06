@@ -3,8 +3,9 @@ import { useHa } from "../../ha/HaProvider";
 import type { StatePoint } from "../home/useStateHistory";
 
 export const DAY_MS = 86400000;
-/** Away stretches shorter than this are GPS/Wi-Fi blips, not trips. */
-const BLIP_MS = 3 * 60 * 1000;
+/** Away stretches shorter than this are Wi-Fi drops or tracker blips, not
+ * trips: they're counted as home. */
+const BLIP_MS = 10 * 60 * 1000;
 const UNKNOWN = new Set(["unavailable", "unknown", ""]);
 
 export const isKnown = (s: string) => !UNKNOWN.has(s);
@@ -89,17 +90,21 @@ export function useHistoryRange(ids: string[], start: number, end: number, refre
   return state?.key === key ? state.data : null;
 }
 
-/** State runs clipped to from..to. Time before the first recorded point is
- * left out (unknown), as are unavailable/unknown states. */
+/** State runs clipped to from..to. unavailable/unknown (an HA restart, a
+ * tracker dropping out) carries on the last real state instead of counting
+ * as a change; time before the first real state is left out (unknown). */
 export function segments(points: StatePoint[], from: number, to: number): Seg[] {
   const out: Seg[] = [];
+  let current: string | null = null;
   points.forEach((p, i) => {
+    if (isKnown(p.state)) current = p.state;
+    if (current === null) return;
     const start = Math.max(p.t, from);
     const end = Math.min(i + 1 < points.length ? points[i + 1].t : to, to);
-    if (end <= start || !isKnown(p.state)) return;
+    if (end <= start) return;
     const last = out[out.length - 1];
-    if (last && last.state === p.state && last.end === start) last.end = end;
-    else out.push({ start, end, state: p.state });
+    if (last && last.state === current && last.end === start) last.end = end;
+    else out.push({ start, end, state: current });
   });
   return out;
 }
