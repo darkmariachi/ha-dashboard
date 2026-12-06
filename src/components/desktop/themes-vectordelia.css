@@ -1,0 +1,213 @@
+/*
+ * Vectordelia (see themes.css for the hooks): an original take on the
+ * mid-2000s emo and punk flyer look, the Vectordelia era of Mexican emo
+ * album art and MySpace layouts. Black paper with film grain and
+ * scratches, dry-brush slashes in blood red, vector swirls, swallows,
+ * stars, hearts and ink splatters around the edges. Distressed type,
+ * blackletter page titles, a typewriter kicker, and prints that are a
+ * little off register (red and teal offsets).
+ */
+
+.dx[data-dx-theme="vectordelia"] {
+  --font-dx: "Barlow", ui-sans-serif, system-ui, sans-serif;
+  --font-dx-title: "Rubik Dirt", "Anton", Impact, sans-serif;
+  --font-mono: "Barlow Condensed", ui-sans-serif, sans-serif;
+  --dx-title-size: 14px;
+  --dx-title-track: 0.07em;
+  --vd-red: #e0142c;
+  --vd-blood: #7a0a17;
+  --vd-paper: #f2ede6;
+  --vd-teal: #1fc9b8;
+  --vd-pink: #ff2a7a;
+  background:
+    radial-gradient(900px 600px at 82% 10%, rgba(224, 20, 44, 0.14), transparent 65%),
+    radial-gradient(800px 600px at 8% 95%, rgba(224, 20, 44, 0.1), transparent 65%),
+    #0a0909;
+}
+.dx[data-dx-theme="vectordelia"] .dx-num { font-weight: 600; letter-spacing: 0.01em; }
+
+/* The flyer art: brush slashes, swirls, swallows, stars, hearts, splatter. */
+.dx[data-dx-theme="vectordelia"] .dx-fx {
+  background: url("./vectordelia.svg") center / cover no-repeat;
+}
+/* Film grain, jittering a few frames a second like a cheap projector. */
+.dx[data-dx-theme="vectordelia"] .dx-fx::before {
+  content: "";
+  position: absolute;
+  inset: -60px;
+  background: url("./grain.svg") 0 0 / 240px 240px repeat;
+  opacity: 0.11;
+  animation: dx-vd-grain 0.9s steps(1) infinite;
+}
+@keyframes dx-vd-grain {
+  0% { transform: translate(0, 0); }
+  25% { transform: translate(-23px, 17px); }
+  50% { transform: translate(31px, -11px); }
+  75% { transform: translate(-9px, -29px); }
+}
+/* Scratches on the print, a heavy vignette, and a slow flicker. */
+.dx[data-dx-theme="vectordelia"] .dx-fx::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    url("./scratches.svg") 0 0 / 100% 100% no-repeat,
+    radial-gradient(ellipse 75% 70% at 50% 50%, transparent 55%, rgba(0, 0, 0, 0.7) 100%);
+  animation: dx-vd-flicker 7s steps(1) infinite;
+}
+@keyframes dx-vd-flicker {
+  0%, 100% { opacity: 1; }
+  41% { opacity: 0.7; }
+  42% { opacity: 1; }
+  77% { opacity: 0.85; background-position: 6px 0, 0 0; }
+  78% { opacity: 1; background-position: 0 0, 0 0; }
+}
+
+/*
+ * Panels: black card stock, a hairline paper edge, and a red print offset
+ * behind it. A red dry-brush swipe sits behind each panel's title.
+ */
+.dx[data-dx-theme="vectordelia"] .dx-panel {
+  position: relative;
+  isolation: isolate;
+  border-radius: 0;
+  border-color: rgba(242, 237, 230, 0.16);
+  background:
+    linear-gradient(170deg, rgba(242, 237, 230, 0.035), transparent 40%),
+    var(--color-dx-panel);
+  box-shadow:
+    4px 4px 0 -1px rgba(224, 20, 44, 0.42),
+    0 18px 40px -20px rgba(0, 0, 0, 0.95);
+}
+.dx[data-dx-theme="vectordelia"] .dx-panel::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  top: 4px;
+  left: -6px;
+  width: min(240px, 70%);
+  height: 32px;
+  background: var(--vd-red);
+  -webkit-mask: url("./brush.svg") 0 0 / 100% 100% no-repeat;
+  mask: url("./brush.svg") 0 0 / 100% 100% no-repeat;
+  opacity: 0.32;
+  transform: rotate(-1.5deg);
+  pointer-events: none;
+}
+.dx[data-dx-theme="vectordelia"] .dx-panel-head {
+  border-bottom-style: dashed;
+  border-bottom-color: rgba(242, 237, 230, 0.12);
+}
+.dx[data-dx-theme="vectordelia"] .dx-title {
+  font-weight: 400;
+  color: var(--vd-paper);
+  text-shadow: 1.5px 1.5px 0 rgba(224, 20, 44, 0.8);
+  padding-top: 1px;
+}
+/* The tick becomes a little star in the panel's own accent. */
+.dx[data-dx-theme="vectordelia"] .dx-tick {
+  width: 14px !important;
+  height: 14px !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  clip-path: polygon(50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);
+  transform: rotate(-8deg);
+}
+.dx[data-dx-theme="vectordelia"] .dx-kicker,
+.dx[data-dx-theme="vectordelia"] .dx-panel :is(.uppercase):not(.dx-title) {
+  letter-spacing: 0.08em;
+}
+
+/* Side rail: black, with a red brush streak running down it. */
+.dx[data-dx-theme="vectordelia"] .dx-rail {
+  background:
+    linear-gradient(180deg, rgba(10, 9, 9, 0.94), rgba(18, 8, 10, 0.94));
+  border-right: 1px solid rgba(242, 237, 230, 0.1);
+  box-shadow: 3px 0 0 -1px rgba(224, 20, 44, 0.35);
+}
+.dx[data-dx-theme="vectordelia"] .dx-topbar {
+  background: linear-gradient(180deg, rgba(10, 9, 9, 0.9), rgba(10, 9, 9, 0.6));
+  border-bottom: 0;
+}
+/* A ragged red brush line under the top bar. */
+.dx[data-dx-theme="vectordelia"] .dx-topbar::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -5px;
+  height: 9px;
+  background: linear-gradient(90deg, var(--vd-red), var(--vd-blood) 60%, rgba(122, 10, 23, 0.2));
+  -webkit-mask: url("./brush.svg") 0 0 / 100% 100% no-repeat;
+  mask: url("./brush.svg") 0 0 / 100% 100% no-repeat;
+  pointer-events: none;
+}
+.dx[data-dx-theme="vectordelia"] .dx-nav { border-radius: 0; isolation: isolate; }
+.dx[data-dx-theme="vectordelia"] .dx-nav:hover { background: rgba(242, 237, 230, 0.06); }
+/* Active link: a dry-brush swipe of red paint behind the icon. */
+.dx[data-dx-theme="vectordelia"] .dx-nav.active {
+  background: transparent;
+  box-shadow: none;
+  color: var(--vd-paper);
+}
+.dx[data-dx-theme="vectordelia"] .dx-nav.active * { color: var(--vd-paper); }
+.dx[data-dx-theme="vectordelia"] .dx-nav.active::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 6px -10px;
+  background: var(--vd-red);
+  -webkit-mask: url("./brush.svg") 0 0 / 100% 100% no-repeat;
+  mask: url("./brush.svg") 0 0 / 100% 100% no-repeat;
+  transform: rotate(-6deg);
+}
+/* Logo: a red sticker, slightly crooked, with a paper offset. */
+.dx[data-dx-theme="vectordelia"] .dx-logo {
+  border-radius: 0;
+  background: var(--vd-red);
+  color: var(--vd-paper);
+  font-size: 22px;
+  transform: rotate(-4deg);
+  box-shadow: 3px 3px 0 var(--vd-paper), 0 0 22px -6px rgba(224, 20, 44, 0.9);
+}
+.dx[data-dx-theme="vectordelia"] .dx-kicker {
+  font-family: "Special Elite", "Courier New", monospace;
+  text-transform: lowercase;
+  color: var(--vd-pink);
+  letter-spacing: 0.04em;
+}
+/* Page title: blackletter, misregistered in teal and red. */
+.dx[data-dx-theme="vectordelia"] .dx-h1 {
+  font-family: "Pirata One", "UnifrakturCook", serif;
+  text-transform: none;
+  font-size: 32px;
+  font-weight: 400;
+  letter-spacing: 0.01em;
+  line-height: 1.05;
+  color: var(--vd-paper);
+  text-shadow: -2px 0 rgba(31, 201, 184, 0.55), 2.5px 1.5px 0 rgba(224, 20, 44, 0.9);
+}
+.dx[data-dx-theme="vectordelia"] .dx-btn {
+  border-radius: 0;
+  font-family: "Barlow Condensed", sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  border-color: rgba(242, 237, 230, 0.35);
+}
+.dx[data-dx-theme="vectordelia"] .dx-btn:hover:not(:disabled) {
+  background: var(--vd-red);
+  border-color: var(--vd-red);
+  color: var(--vd-paper);
+  box-shadow: 2px 2px 0 var(--vd-paper);
+}
+.dx[data-dx-theme="vectordelia"] .dx-seg { border-radius: 0; border-color: rgba(242, 237, 230, 0.22); }
+.dx[data-dx-theme="vectordelia"] .dx-seg > button {
+  border-radius: 0;
+  font-family: "Barlow Condensed", sans-serif;
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+}
+.dx[data-dx-theme="vectordelia"] .dx-scroll::-webkit-scrollbar-thumb { background: var(--vd-blood); border-radius: 0; }
+.dx[data-dx-theme="vectordelia"] .dx-scroll::-webkit-scrollbar-thumb:hover { background: var(--vd-red); }

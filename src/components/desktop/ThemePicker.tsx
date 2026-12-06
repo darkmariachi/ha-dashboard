@@ -5,6 +5,7 @@ import doodles from "./doodles.svg";
 import palms from "./palms.svg";
 import aeroHills from "./aero.svg";
 import bubbles from "./bubbles.svg";
+import vectordeliaArt from "./vectordelia.svg";
 
 /** Fonts per theme, for the preview cards (the real ones live in themes.css). */
 const PREVIEW_FONT: Record<string, { title: string; body: string; num: string; upper: boolean }> = {
@@ -17,6 +18,7 @@ const PREVIEW_FONT: Record<string, { title: string; body: string; num: string; u
   ocarina: { title: "Uncial Antiqua", body: "Nunito Variable", num: "Nunito Variable", upper: false },
   claude: { title: "Source Serif 4 Variable", body: "DM Sans Variable", num: "DM Sans Variable", upper: false },
   aero: { title: "Segoe UI, Nunito Variable", body: "Segoe UI, Nunito Variable", num: "Segoe UI, Nunito Variable", upper: false },
+  vectordelia: { title: "Rubik Dirt", body: "Barlow", num: "Barlow Condensed", upper: true },
   frost: { title: "Josefin Sans Variable", body: "Josefin Sans Variable", num: "Josefin Sans Variable", upper: true },
 };
 
@@ -36,6 +38,7 @@ function Preview({ t }: { t: DesktopTheme }) {
     frost: { radius: 0, clip: undefined },
     claude: { radius: 14, clip: undefined },
     aero: { radius: 12, clip: undefined },
+    vectordelia: { radius: 0, clip: undefined },
   }[t.id] ?? { radius: 8, clip: undefined };
   const bg =
     t.id === "vice"
@@ -46,6 +49,8 @@ function Preview({ t }: { t: DesktopTheme }) {
         ? `radial-gradient(260px 120px at 50% -20%, rgba(3,151,171,.35), transparent), ${p.bg}`
         : t.id === "aero"
           ? `url(${bubbles}) 0 0 / 200px auto, url(${aeroHills}) center bottom / 260% auto no-repeat, radial-gradient(90px 90px at 10% 0%, #fff, transparent 70%), linear-gradient(180deg, #2a8fe0, #8fd6fb 55%, #e8fbff)`
+        : t.id === "vectordelia"
+          ? `url(${vectordeliaArt}) 70% 30% / 330% auto no-repeat, ${p.bg}`
         : t.id === "claude"
           ? `url(${doodles}) center / 300% no-repeat, ${p.bg}`
           : t.id === "ocarina"
@@ -77,7 +82,9 @@ function Preview({ t }: { t: DesktopTheme }) {
               ? "0 0 22px -8px #ff3f9f"
               : t.id === "aero"
                 ? "inset 0 18px 18px -10px rgba(255,255,255,.9), 0 6px 16px -8px rgba(0,70,140,.6)"
-                : undefined,
+                : t.id === "vectordelia"
+                  ? "4px 4px 0 -1px rgba(224,20,44,.45)"
+                  : undefined,
         }}
       >
         <div className="flex items-center gap-2">
@@ -87,8 +94,13 @@ function Preview({ t }: { t: DesktopTheme }) {
               height: t.id === "hextech" ? 7 : 12,
               background: primary,
               transform: t.id === "hextech" ? "rotate(45deg)" : t.id === "tactical" ? "skewX(-18deg)" : undefined,
+              ...(t.id === "vectordelia" && {
+                width: 12,
+                height: 12,
+                clipPath: "polygon(50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%)",
+              }),
               borderRadius: t.id === "vice" || t.id === "aero" ? 99 : 0,
-              boxShadow: t.id === "claude" ? undefined : `0 0 8px ${primary}`,
+              boxShadow: t.id === "claude" || t.id === "vectordelia" ? undefined : `0 0 8px ${primary}`,
             }}
           />
           <span
@@ -99,7 +111,7 @@ function Preview({ t }: { t: DesktopTheme }) {
               textTransform: f.upper ? "uppercase" : "none",
               color:
                 t.id === "netrunner" || t.id === "ocarina" ? p.amber : t.id === "sunshine" ? "#ffa63d" : t.id === "aero" ? "#0e4a7e" : t.id === "hextech" ? "#c8aa6e" : t.id === "vice" ? "#ff6fb5" : p.text,
-              textShadow: t.id === "vice" ? "0 0 10px #ff3f9f" : t.id === "netrunner" ? "2px 0 rgba(255,42,109,.7), -2px 0 rgba(0,240,255,.5)" : undefined,
+              textShadow: t.id === "vectordelia" ? "1.5px 1.5px 0 rgba(224,20,44,.85)" : t.id === "vice" ? "0 0 10px #ff3f9f" : t.id === "netrunner" ? "2px 0 rgba(255,42,109,.7), -2px 0 rgba(0,240,255,.5)" : undefined,
               fontWeight: t.id === "hextech" || t.id === "netrunner" ? 700 : t.id === "frost" ? 300 : 400,
             }}
           >
@@ -118,7 +130,7 @@ function Preview({ t }: { t: DesktopTheme }) {
                 width: 14,
                 height: [18, 28, 12, 34, 22, 16][i],
                 background: c,
-                boxShadow: t.id === "claude" ? undefined : `0 0 6px ${c}88`,
+                boxShadow: t.id === "claude" || t.id === "vectordelia" ? undefined : `0 0 6px ${c}88`,
                 borderRadius: t.id === "vice" || t.id === "claude" ? 4 : t.id === "aero" ? "4px 4px 2px 2px" : t.id === "sunshine" ? 2 : 0,
               }}
             />
