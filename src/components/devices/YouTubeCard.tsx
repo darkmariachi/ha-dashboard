@@ -88,8 +88,8 @@ export function YouTubeCard({ index = 0 }: { index?: number }) {
     >
       <div className="flex items-center gap-3">
         <span
-          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl"
-          style={{ background: "var(--chip-off)", color: KIDS }}
+          className="pt-icon pt-icon-lg flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl"
+          style={{ "--acc": KIDS, background: "var(--chip-off)", color: KIDS } as React.CSSProperties}
         >
           <TvMinimalPlay size={22} />
         </span>

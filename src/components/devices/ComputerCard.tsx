@@ -207,10 +207,11 @@ function ActionButton({ action }: { action: ComputerAction }) {
     <button
       onClick={onClick}
       className={clsx(
-        "flex items-center gap-2 rounded-full px-4 py-2 text-[13px] font-semibold transition-[background-color,color,transform] active:scale-95",
+        "pt-btn pt-key flex items-center gap-2 rounded-full px-4 py-2 text-[13px] font-semibold transition-[background-color,color,transform] active:scale-95",
         armed ? "text-white" : "text-text",
       )}
-      style={{ background: armed ? DANGER : "var(--chip-off)" }}
+      data-on={armed || undefined}
+      style={{ "--acc": armed ? DANGER : ACCENT, background: armed ? DANGER : "var(--chip-off)" } as React.CSSProperties}
     >
       <Icon size={15} />
       {sent ? `${action.label} sent` : armed ? `Tap again to ${action.label.toLowerCase()}` : action.label}
@@ -245,8 +246,8 @@ export function ComputerCard({ computer, index }: { computer: CuratedComputer; i
     >
       <div className="flex items-center gap-3">
         <span
-          className="flex h-11 w-11 items-center justify-center rounded-2xl"
-          style={{ background: "#dce9fd", color: ACCENT }}
+          className="pt-icon pt-icon-lg flex h-11 w-11 items-center justify-center rounded-2xl"
+          style={{ "--acc": ACCENT, "--tint": "#dce9fd", background: "#dce9fd", color: ACCENT } as React.CSSProperties}
         >
           <computer.icon size={22} />
         </span>

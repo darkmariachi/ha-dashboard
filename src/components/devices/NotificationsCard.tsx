@@ -69,8 +69,8 @@ export function NotificationsCard({ index = 0 }: { index?: number }) {
     <div className="glass rise flex flex-col gap-4 rounded-[26px] p-5" style={{ animationDelay: `${100 + index * 70}ms` }}>
       <div className="flex items-center gap-3">
         <span
-          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl"
-          style={{ background: "var(--chip-off)", color: ACCENT }}
+          className="pt-icon pt-icon-lg flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl"
+          style={{ "--acc": ACCENT, background: "var(--chip-off)", color: ACCENT } as React.CSSProperties}
         >
           {subscribed ? <Bell size={22} /> : <BellOff size={22} />}
         </span>
@@ -106,8 +106,13 @@ export function NotificationsCard({ index = 0 }: { index?: number }) {
                 <button
                   key={p.key}
                   onClick={() => setPerson(p.key)}
-                  className="flex-1 rounded-full py-1.5 text-xs font-semibold transition-colors"
-                  style={person === p.key ? { background: ACCENT, color: "#fff" } : { color: "var(--color-text-dim)" }}
+                  data-on={person === p.key || undefined}
+                  className="pt-btn pt-key flex-1 rounded-full py-1.5 text-xs font-semibold transition-colors"
+                  style={
+                    (person === p.key
+                      ? { "--acc": ACCENT, background: ACCENT, color: "#fff" }
+                      : { "--acc": ACCENT, color: "var(--color-text-dim)" }) as unknown as React.CSSProperties
+                  }
                 >
                   {p.name}
                 </button>
@@ -117,8 +122,9 @@ export function NotificationsCard({ index = 0 }: { index?: number }) {
           <button
             onClick={turnOn}
             disabled={busy}
-            className="flex items-center justify-center gap-2 rounded-full py-2.5 text-sm font-semibold text-white active:scale-95 disabled:opacity-60"
-            style={{ background: ACCENT }}
+            data-on
+            className="pt-btn pt-key flex items-center justify-center gap-2 rounded-full py-2.5 text-sm font-semibold text-white active:scale-95 disabled:opacity-60"
+            style={{ "--acc": ACCENT, background: ACCENT } as React.CSSProperties}
           >
             {busy ? <Loader2 size={16} className="animate-spin" /> : <Bell size={16} />}
             Turn on notifications
@@ -131,7 +137,7 @@ export function NotificationsCard({ index = 0 }: { index?: number }) {
           <button
             onClick={() => run(sendTestPush, "Test sent.")}
             disabled={busy}
-            className="flex flex-1 items-center justify-center gap-2 rounded-full py-2 text-xs font-semibold text-text active:scale-95 disabled:opacity-60"
+            className="pt-btn pt-key flex flex-1 items-center justify-center gap-2 rounded-full py-2 text-xs font-semibold text-text active:scale-95 disabled:opacity-60"
             style={{ background: "var(--chip-off)" }}
           >
             {busy && <Loader2 size={14} className="animate-spin" />}
@@ -145,7 +151,7 @@ export function NotificationsCard({ index = 0 }: { index?: number }) {
               }, "Notifications turned off for this phone.")
             }
             disabled={busy}
-            className="flex-1 rounded-full py-2 text-xs font-semibold text-text active:scale-95 disabled:opacity-60"
+            className="pt-btn pt-key flex-1 rounded-full py-2 text-xs font-semibold text-text active:scale-95 disabled:opacity-60"
             style={{ background: "var(--chip-off)" }}
           >
             Turn off

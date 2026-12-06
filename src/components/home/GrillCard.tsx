@@ -64,7 +64,7 @@ function Stepper({
   size?: "sm" | "lg";
 }) {
   const btn = clsx(
-    "flex shrink-0 items-center justify-center rounded-full text-text active:scale-90 disabled:opacity-30",
+    "pt-btn pt-key flex shrink-0 items-center justify-center rounded-full text-text active:scale-90 disabled:opacity-30",
     size === "lg" ? "h-11 w-11" : "h-8 w-8",
   );
   const clamp = (v: number) => Math.min(max, Math.max(min, v));
@@ -302,7 +302,10 @@ export function GrillCard({ index = 0 }: { index?: number }) {
     >
       {/* Header */}
       <div className="flex items-center gap-3">
-        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl" style={{ background: "var(--chip-off)", color: ACCENT }}>
+        <span
+          className="pt-icon pt-icon-lg flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl"
+          style={{ "--acc": ACCENT, background: "var(--chip-off)", color: ACCENT } as React.CSSProperties}
+        >
           <Flame size={22} className={clsx(powerOn && !stale && "animate-pulse")} />
         </span>
         <div className="min-w-0 flex-1">
@@ -413,8 +416,9 @@ export function GrillCard({ index = 0 }: { index?: number }) {
                 navigator.vibrate?.(10);
                 callService("input_boolean", armed ? "turn_off" : "turn_on", {}, { entity_id: GRILL.hold.armed }).catch(() => {});
               }}
-              className="relative h-7 w-12 shrink-0 rounded-full transition-colors"
-              style={{ background: armed ? ACCENT : "rgba(127,127,127,0.35)" }}
+              data-on={armed || undefined}
+              className="pt-switch relative h-7 w-12 shrink-0 rounded-full transition-colors"
+              style={{ "--acc": ACCENT, background: armed ? ACCENT : "rgba(127,127,127,0.35)" } as React.CSSProperties}
             >
               <span className={clsx("absolute top-0.5 h-6 w-6 rounded-full bg-white shadow transition-all", armed ? "left-[22px]" : "left-0.5")} />
             </button>

@@ -4,6 +4,8 @@
  *
  *   .pt-toggle   room light / fan buttons (IconToggleButton), [data-on] when on
  *   .pt-action   quick-action buttons (We're leaving, Party, Good night)
+ *   .pt-key      the smaller card buttons (Wake, grill steppers, notifications), [data-on] when filled
+ *   .pt-switch   on/off switches (grill auto hold), [data-on] when on
  *   .pt-pill     small chips: the room's Hue chip, the climate mode
  *   .pt-icon     the colored badge in front of each tile's label
  *   .pt-illus    the big faint room illustration
@@ -16,24 +18,28 @@
 
 .pt .pt-btn { position: relative; isolation: isolate; }
 .pt .pt-btn > svg { position: relative; }
+.pt :is(.pt-key, .pt-icon, .pt-switch) { --acc: var(--color-dx-primary); }
+.pt .pt-key { min-height: 32px; }
+.pt .pt-icon-lg svg { width: 22px; height: 22px; }
+.pt .pt-switch[data-on] { background: var(--acc) !important; box-shadow: 0 0 12px -3px var(--acc); }
 
 /* ---------------------------------------------------------------- Neon */
 /* Dark keys outlined in their color; on, they light up like tubes. */
 
-.pt[data-pt-theme="neon"] :is(.pt-toggle, .pt-action) {
+.pt[data-pt-theme="neon"] :is(.pt-toggle, .pt-action, .pt-key) {
   border-radius: 12px;
   background: rgba(13, 15, 24, 0.9) !important;
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--acc) 35%, transparent) !important;
   color: var(--acc) !important;
 }
-.pt[data-pt-theme="neon"] :is(.pt-toggle, .pt-action) svg { filter: drop-shadow(0 0 5px color-mix(in srgb, var(--acc) 70%, transparent)); }
-.pt[data-pt-theme="neon"] .pt-action { color: var(--color-dx-text) !important; }
-.pt[data-pt-theme="neon"] .pt-toggle[data-on] {
+.pt[data-pt-theme="neon"] :is(.pt-toggle, .pt-action, .pt-key) svg { filter: drop-shadow(0 0 5px color-mix(in srgb, var(--acc) 70%, transparent)); }
+.pt[data-pt-theme="neon"] :is(.pt-action, .pt-key:not([data-on])) { color: var(--color-dx-text) !important; }
+.pt[data-pt-theme="neon"] :is(.pt-toggle, .pt-key)[data-on] {
   background: color-mix(in srgb, var(--acc) 22%, #0d0f18) !important;
   color: #fff !important;
   box-shadow: inset 0 0 0 1.5px var(--acc), 0 0 18px -2px var(--acc), inset 0 0 14px -4px var(--acc) !important;
 }
-.pt[data-pt-theme="neon"] .pt-toggle[data-on] svg { color: #fff; filter: drop-shadow(0 0 6px var(--acc)) drop-shadow(0 0 2px #fff); }
+.pt[data-pt-theme="neon"] :is(.pt-toggle, .pt-key)[data-on] svg { color: #fff; filter: drop-shadow(0 0 6px var(--acc)) drop-shadow(0 0 2px #fff); }
 .pt[data-pt-theme="neon"] .pt-btn-label { font-family: "JetBrains Mono Variable", monospace; font-size: 10.5px; letter-spacing: 0.02em; }
 .pt[data-pt-theme="neon"] .pt-pill { background: transparent !important; box-shadow: inset 0 0 0 1px var(--acc) !important; color: var(--acc) !important; }
 .pt[data-pt-theme="neon"] .pt-pill[data-on] { background: color-mix(in srgb, var(--acc) 22%, transparent) !important; color: #fff !important; box-shadow: inset 0 0 0 1px var(--acc), 0 0 12px -2px var(--acc) !important; }
@@ -48,7 +54,7 @@
 /* ----------------------------------------------- Netrunner (Cyberpunk) */
 /* Cut-corner hardware keys; on is a solid block of color with a glitch edge. */
 
-.pt[data-pt-theme="netrunner"] :is(.pt-toggle, .pt-action) {
+.pt[data-pt-theme="netrunner"] :is(.pt-toggle, .pt-action, .pt-key) {
   border-radius: 0;
   clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 0 100%);
   background:
@@ -57,15 +63,15 @@
   box-shadow: inset 0 0 0 1px rgba(252, 238, 10, 0.14), inset 3px 0 0 var(--acc) !important;
   color: var(--acc) !important;
 }
-.pt[data-pt-theme="netrunner"] .pt-action { color: var(--color-dx-text) !important; }
-.pt[data-pt-theme="netrunner"] .pt-toggle[data-on] {
+.pt[data-pt-theme="netrunner"] :is(.pt-action, .pt-key:not([data-on])) { color: var(--color-dx-text) !important; }
+.pt[data-pt-theme="netrunner"] :is(.pt-toggle, .pt-key)[data-on] {
   background: var(--acc) !important;
   color: #07080b !important;
   box-shadow: 3px 0 0 #ff2a6d, -2px 0 0 rgba(0, 240, 255, 0.7) !important;
 }
-.pt[data-pt-theme="netrunner"] .pt-toggle[data-on] svg { filter: none; }
+.pt[data-pt-theme="netrunner"] :is(.pt-toggle, .pt-key)[data-on] svg { filter: none; }
 .pt[data-pt-theme="netrunner"] .pt-btn-label,
-.pt[data-pt-theme="netrunner"] .pt-action { font-family: "Share Tech Mono", monospace; text-transform: uppercase; font-size: 10.5px; letter-spacing: 0.06em; }
+.pt[data-pt-theme="netrunner"] :is(.pt-action, .pt-key) { font-family: "Share Tech Mono", monospace; text-transform: uppercase; font-size: 10.5px; letter-spacing: 0.06em; }
 .pt[data-pt-theme="netrunner"] .pt-pill {
   border-radius: 0;
   clip-path: polygon(0 0, 100% 0, 100% 65%, calc(100% - 7px) 100%, 0 100%);
@@ -87,21 +93,21 @@
 /* -------------------------------------------- Ocean Drive (Vice City) */
 /* Neon-sign buttons: round, pink-rimmed; on is a sunset gradient. */
 
-.pt[data-pt-theme="vice"] :is(.pt-toggle, .pt-action) {
+.pt[data-pt-theme="vice"] :is(.pt-toggle, .pt-action, .pt-key) {
   border-radius: 22px;
   background: linear-gradient(180deg, rgba(42, 23, 71, 0.95), rgba(28, 12, 48, 0.95)) !important;
   box-shadow: inset 0 0 0 1px rgba(255, 120, 200, 0.3), 0 0 14px -8px #ff3f9f !important;
   color: var(--acc) !important;
 }
-.pt[data-pt-theme="vice"] .pt-action { color: #fff1fb !important; }
-.pt[data-pt-theme="vice"] .pt-toggle[data-on] {
+.pt[data-pt-theme="vice"] :is(.pt-action, .pt-key:not([data-on])) { color: #fff1fb !important; }
+.pt[data-pt-theme="vice"] :is(.pt-toggle, .pt-key)[data-on] {
   background: linear-gradient(180deg, #ffd56b 0%, #ff8a4c 45%, #ff3f9f 100%) !important;
   color: #fff !important;
   box-shadow: 0 0 22px -4px #ff3f9f, inset 0 1px 0 rgba(255, 255, 255, 0.6) !important;
   text-shadow: 0 1px 2px rgba(120, 0, 60, 0.6);
 }
-.pt[data-pt-theme="vice"] .pt-toggle[data-on] svg { filter: drop-shadow(0 1px 2px rgba(120, 0, 60, 0.6)); }
-.pt[data-pt-theme="vice"] :is(.pt-toggle, .pt-action):not([data-on]) svg { filter: drop-shadow(0 0 5px currentColor); }
+.pt[data-pt-theme="vice"] :is(.pt-toggle, .pt-key)[data-on] svg { filter: drop-shadow(0 1px 2px rgba(120, 0, 60, 0.6)); }
+.pt[data-pt-theme="vice"] :is(.pt-toggle, .pt-action, .pt-key):not([data-on]) svg { filter: drop-shadow(0 0 5px currentColor); }
 .pt[data-pt-theme="vice"] .pt-pill { background: rgba(255, 63, 159, 0.12) !important; color: #ff9fd0 !important; box-shadow: inset 0 0 0 1px rgba(255, 120, 200, 0.4) !important; }
 .pt[data-pt-theme="vice"] .pt-pill[data-on] { background: linear-gradient(90deg, #ff3f9f, #9b6dff) !important; color: #fff !important; box-shadow: 0 0 12px -3px #ff3f9f !important; }
 .pt[data-pt-theme="vice"] .pt-icon {
@@ -115,7 +121,7 @@
 /* ---------------------------------------- Sunshine State (GTA VI) */
 /* Condensed caps on dark plum; on is a sunset gradient slab. */
 
-.pt[data-pt-theme="sunshine"] :is(.pt-toggle, .pt-action) {
+.pt[data-pt-theme="sunshine"] :is(.pt-toggle, .pt-action, .pt-key) {
   border-radius: 10px;
   background:
     linear-gradient(90deg, #ffcf5c, #ff8a3d 35%, #ff3d7f 70%, #c13bff) top / 100% 2px no-repeat,
@@ -123,15 +129,15 @@
   box-shadow: inset 0 0 0 1px rgba(255, 140, 170, 0.16), 0 10px 20px -14px #000 !important;
   color: var(--acc) !important;
 }
-.pt[data-pt-theme="sunshine"] .pt-action { color: #fff4ec !important; }
-.pt[data-pt-theme="sunshine"] .pt-toggle[data-on] {
+.pt[data-pt-theme="sunshine"] :is(.pt-action, .pt-key:not([data-on])) { color: #fff4ec !important; }
+.pt[data-pt-theme="sunshine"] :is(.pt-toggle, .pt-key)[data-on] {
   background: linear-gradient(160deg, #ffcf5c 0%, #ff8a3d 40%, #ff3d7f 80%, #c13bff 120%) !important;
   color: #2b0a2a !important;
   box-shadow: 0 0 20px -5px rgba(255, 61, 127, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.5) !important;
 }
-.pt[data-pt-theme="sunshine"] .pt-toggle[data-on] svg { filter: none; }
+.pt[data-pt-theme="sunshine"] :is(.pt-toggle, .pt-key)[data-on] svg { filter: none; }
 .pt[data-pt-theme="sunshine"] .pt-btn-label,
-.pt[data-pt-theme="sunshine"] .pt-action { font-family: "Barlow Condensed", sans-serif; text-transform: uppercase; font-size: 12px; letter-spacing: 0.06em; font-weight: 600; }
+.pt[data-pt-theme="sunshine"] :is(.pt-action, .pt-key) { font-family: "Barlow Condensed", sans-serif; text-transform: uppercase; font-size: 12px; letter-spacing: 0.06em; font-weight: 600; }
 .pt[data-pt-theme="sunshine"] .pt-pill { border-radius: 6px; background: rgba(255, 138, 61, 0.14) !important; color: #ffb36b !important; box-shadow: none !important; font-family: "Barlow Condensed", sans-serif; text-transform: uppercase; letter-spacing: 0.05em; }
 .pt[data-pt-theme="sunshine"] .pt-pill[data-on] { background: linear-gradient(90deg, #ff8a3d, #ff3d7f) !important; color: #fff !important; }
 .pt[data-pt-theme="sunshine"] .pt-icon {
@@ -145,7 +151,7 @@
 /* ----------------------------------------------- Tactical (Valorant) */
 /* Square, outlined keys; on is the red slab, angled at the corner. */
 
-.pt[data-pt-theme="tactical"] :is(.pt-toggle, .pt-action) {
+.pt[data-pt-theme="tactical"] :is(.pt-toggle, .pt-action, .pt-key) {
   border-radius: 0;
   background: #1f2d3a !important;
   box-shadow: inset 0 0 0 1px rgba(236, 232, 225, 0.14) !important;
@@ -153,16 +159,16 @@
   outline-offset: 2px;
   color: var(--color-dx-text) !important;
 }
-.pt[data-pt-theme="tactical"] :is(.pt-toggle, .pt-action) svg { color: var(--acc); }
-.pt[data-pt-theme="tactical"] .pt-toggle[data-on] {
+.pt[data-pt-theme="tactical"] :is(.pt-toggle, .pt-action, .pt-key) svg { color: var(--acc); }
+.pt[data-pt-theme="tactical"] :is(.pt-toggle, .pt-key)[data-on] {
   background: var(--color-dx-red) !important;
   clip-path: polygon(0 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%);
   box-shadow: none !important;
   color: var(--color-dx-text) !important;
 }
-.pt[data-pt-theme="tactical"] .pt-toggle[data-on] svg { color: var(--color-dx-text); filter: none; }
+.pt[data-pt-theme="tactical"] :is(.pt-toggle, .pt-key)[data-on] svg { color: var(--color-dx-text); filter: none; }
 .pt[data-pt-theme="tactical"] .pt-btn-label,
-.pt[data-pt-theme="tactical"] .pt-action { font-family: "Barlow Condensed", sans-serif; text-transform: uppercase; letter-spacing: 0.1em; font-weight: 600; font-size: 11.5px; }
+.pt[data-pt-theme="tactical"] :is(.pt-action, .pt-key) { font-family: "Barlow Condensed", sans-serif; text-transform: uppercase; letter-spacing: 0.1em; font-weight: 600; font-size: 11.5px; }
 .pt[data-pt-theme="tactical"] .pt-pill { border-radius: 0; background: transparent !important; color: var(--color-dx-text) !important; box-shadow: inset 0 0 0 1px rgba(236, 232, 225, 0.3) !important; font-family: "Barlow Condensed", sans-serif; text-transform: uppercase; letter-spacing: 0.08em; }
 .pt[data-pt-theme="tactical"] .pt-pill[data-on] { background: var(--color-dx-red) !important; box-shadow: none !important; }
 .pt[data-pt-theme="tactical"] .pt-icon {
@@ -176,7 +182,7 @@
 /* -------------------------------------- Hextech (League of Legends) */
 /* Gold-framed keys; on glows hextech teal. Badges are gilded hexagons. */
 
-.pt[data-pt-theme="hextech"] :is(.pt-toggle, .pt-action) {
+.pt[data-pt-theme="hextech"] :is(.pt-toggle, .pt-action, .pt-key) {
   border-radius: 0;
   border: 1px solid transparent;
   background:
@@ -186,16 +192,16 @@
   color: #cdbe91 !important;
 }
 .pt[data-pt-theme="hextech"] .pt-toggle:not([data-on]) svg { color: var(--acc); opacity: 0.85; }
-.pt[data-pt-theme="hextech"] .pt-toggle[data-on] {
+.pt[data-pt-theme="hextech"] :is(.pt-toggle, .pt-key)[data-on] {
   background:
     radial-gradient(circle at 50% 40%, rgba(10, 200, 185, 0.55), rgba(0, 90, 130, 0.6) 70%) padding-box,
     linear-gradient(180deg, #f0e6d2, #c8aa6e) border-box !important;
   color: #f0e6d2 !important;
   box-shadow: 0 0 16px -2px rgba(10, 200, 185, 0.6) !important;
 }
-.pt[data-pt-theme="hextech"] .pt-toggle[data-on] svg { filter: drop-shadow(0 0 6px #0ac8b9); }
+.pt[data-pt-theme="hextech"] :is(.pt-toggle, .pt-key)[data-on] svg { filter: drop-shadow(0 0 6px #0ac8b9); }
 .pt[data-pt-theme="hextech"] .pt-btn-label,
-.pt[data-pt-theme="hextech"] .pt-action { font-family: "Cinzel Variable", serif; font-weight: 700; font-size: 10.5px; letter-spacing: 0.04em; }
+.pt[data-pt-theme="hextech"] :is(.pt-action, .pt-key) { font-family: "Cinzel Variable", serif; font-weight: 700; font-size: 10.5px; letter-spacing: 0.04em; }
 .pt[data-pt-theme="hextech"] .pt-pill {
   border-radius: 0;
   border: 1px solid #785a28;
@@ -207,7 +213,7 @@
 .pt[data-pt-theme="hextech"] .pt-icon {
   border-radius: 0;
   clip-path: polygon(25% 3%, 75% 3%, 100% 50%, 75% 97%, 25% 97%, 0 50%);
-  width: 34px !important;
+  min-width: 34px;
   background: radial-gradient(circle at 50% 40%, #0ac8b9, #005a82 75%) !important;
   color: #f0e6d2 !important;
 }
@@ -217,19 +223,19 @@
 /* Gold-rimmed stone keys; on is a glowing rupee green-gold. Badges are
  * round medallions. */
 
-.pt[data-pt-theme="ocarina"] :is(.pt-toggle, .pt-action) {
+.pt[data-pt-theme="ocarina"] :is(.pt-toggle, .pt-action, .pt-key) {
   border-radius: 14px;
   background: linear-gradient(180deg, #1a3524, #0f2418) !important;
   box-shadow: inset 0 0 0 1px #5d4c1c, inset 0 0 0 2px rgba(232, 197, 71, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.06) !important;
   color: var(--acc) !important;
 }
-.pt[data-pt-theme="ocarina"] .pt-action { color: #f3ecd2 !important; }
-.pt[data-pt-theme="ocarina"] .pt-toggle[data-on] {
+.pt[data-pt-theme="ocarina"] :is(.pt-action, .pt-key:not([data-on])) { color: #f3ecd2 !important; }
+.pt[data-pt-theme="ocarina"] :is(.pt-toggle, .pt-key)[data-on] {
   background: radial-gradient(circle at 50% 35%, #fff3b0, #e8c547 45%, #a8892f) !important;
   color: #2a1f05 !important;
   box-shadow: 0 0 18px -3px rgba(232, 197, 71, 0.8), inset 0 0 0 1px #fff3b0 !important;
 }
-.pt[data-pt-theme="ocarina"] .pt-toggle[data-on] svg { filter: none; }
+.pt[data-pt-theme="ocarina"] :is(.pt-toggle, .pt-key)[data-on] svg { filter: none; }
 .pt[data-pt-theme="ocarina"] .pt-btn-label { font-weight: 800; }
 .pt[data-pt-theme="ocarina"] .pt-pill { background: rgba(6, 16, 10, 0.8) !important; color: #e8c547 !important; box-shadow: inset 0 0 0 1px #5d4c1c !important; }
 .pt[data-pt-theme="ocarina"] .pt-pill[data-on] { background: linear-gradient(180deg, #e8c547, #a8892f) !important; color: #2a1f05 !important; }
@@ -244,7 +250,7 @@
 /* ------------------------------------------- Northern Frost (Skyrim) */
 /* Menu items, not buttons: ruled lines, thin caps; on glows white. */
 
-.pt[data-pt-theme="frost"] :is(.pt-toggle, .pt-action) {
+.pt[data-pt-theme="frost"] :is(.pt-toggle, .pt-action, .pt-key) {
   border-radius: 0;
   background:
     linear-gradient(90deg, transparent, rgba(230, 226, 215, 0.4) 25%, rgba(230, 226, 215, 0.4) 75%, transparent) top / 100% 1px no-repeat,
@@ -253,7 +259,7 @@
   box-shadow: none !important;
   color: #9b978c !important;
 }
-.pt[data-pt-theme="frost"] .pt-toggle[data-on] {
+.pt[data-pt-theme="frost"] :is(.pt-toggle, .pt-key)[data-on] {
   background:
     linear-gradient(90deg, transparent, #fff 25%, #fff 75%, transparent) top / 100% 1px no-repeat,
     linear-gradient(90deg, transparent, #fff 25%, #fff 75%, transparent) bottom / 100% 1px no-repeat,
@@ -261,10 +267,10 @@
   color: #fff !important;
   text-shadow: 0 0 8px rgba(255, 255, 255, 0.8);
 }
-.pt[data-pt-theme="frost"] .pt-toggle[data-on] svg { filter: drop-shadow(0 0 6px rgba(255, 255, 255, 0.9)); }
+.pt[data-pt-theme="frost"] :is(.pt-toggle, .pt-key)[data-on] svg { filter: drop-shadow(0 0 6px rgba(255, 255, 255, 0.9)); }
 .pt[data-pt-theme="frost"] .pt-btn-label,
-.pt[data-pt-theme="frost"] .pt-action { text-transform: uppercase; letter-spacing: 0.14em; font-weight: 400; font-size: 10px; }
-.pt[data-pt-theme="frost"] .pt-action { letter-spacing: 0.06em; }
+.pt[data-pt-theme="frost"] :is(.pt-action, .pt-key) { text-transform: uppercase; letter-spacing: 0.14em; font-weight: 400; font-size: 10px; }
+.pt[data-pt-theme="frost"] :is(.pt-action, .pt-key) { letter-spacing: 0.06em; }
 .pt[data-pt-theme="frost"] .pt-pill { border-radius: 0; background: transparent !important; color: #e6e2d7 !important; box-shadow: none !important; text-transform: uppercase; letter-spacing: 0.12em; font-weight: 400; border-bottom: 1px solid rgba(230, 226, 215, 0.4); }
 .pt[data-pt-theme="frost"] .pt-pill[data-on] { color: #fff !important; text-shadow: 0 0 8px rgba(255, 255, 255, 0.8); border-bottom-color: #fff; }
 /* A hollow diamond around the badge icon. */
@@ -282,7 +288,7 @@
 /* Glossy gel buttons with the split highlight; on is a candy-colored
  * bubble in the room's color. Badges are glass orbs. */
 
-.pt[data-pt-theme="aero"] :is(.pt-toggle, .pt-action) {
+.pt[data-pt-theme="aero"] :is(.pt-toggle, .pt-action, .pt-key) {
   border-radius: 22px;
   background: linear-gradient(180deg, #ffffff 0%, #f1f9ff 48%, #d9eefc 50%, #eef8ff 100%) !important;
   box-shadow:
@@ -291,8 +297,8 @@
     0 4px 10px -4px rgba(0, 80, 150, 0.35) !important;
   color: var(--acc) !important;
 }
-.pt[data-pt-theme="aero"] .pt-action { color: #0e4a7e !important; }
-.pt[data-pt-theme="aero"] .pt-toggle[data-on] {
+.pt[data-pt-theme="aero"] :is(.pt-action, .pt-key:not([data-on])) { color: #0e4a7e !important; }
+.pt[data-pt-theme="aero"] :is(.pt-toggle, .pt-key)[data-on] {
   background:
     linear-gradient(180deg, rgba(255, 255, 255, 0.85) 0%, rgba(255, 255, 255, 0.35) 48%, rgba(255, 255, 255, 0) 50%),
     radial-gradient(ellipse at 50% 110%, color-mix(in srgb, var(--acc) 60%, #fff), var(--acc) 70%) !important;
@@ -303,7 +309,7 @@
     0 0 0 1px color-mix(in srgb, var(--acc) 70%, #003),
     0 6px 16px -4px var(--acc) !important;
 }
-.pt[data-pt-theme="aero"] .pt-toggle[data-on] svg { filter: drop-shadow(0 1px 2px rgba(0, 40, 80, 0.45)); }
+.pt[data-pt-theme="aero"] :is(.pt-toggle, .pt-key)[data-on] svg { filter: drop-shadow(0 1px 2px rgba(0, 40, 80, 0.45)); }
 .pt[data-pt-theme="aero"] .pt-pill {
   background: linear-gradient(180deg, #fff 0%, #eef8ff 48%, #d4ecfb 50%, #e9f7ff 100%) !important;
   color: var(--acc) !important;
@@ -330,19 +336,19 @@
 /* ------------------------------------------------- Claude (light) */
 /* Flat paper keys with an ink outline; on is solid clay-toned color. */
 
-.pt[data-pt-theme="claude"] :is(.pt-toggle, .pt-action) {
+.pt[data-pt-theme="claude"] :is(.pt-toggle, .pt-action, .pt-key) {
   border-radius: 16px;
   background: #fbf9f4 !important;
   box-shadow: inset 0 0 0 1px rgba(31, 30, 29, 0.12) !important;
   color: var(--acc) !important;
 }
-.pt[data-pt-theme="claude"] .pt-action { color: #1f1e1d !important; }
-.pt[data-pt-theme="claude"] .pt-toggle[data-on] {
+.pt[data-pt-theme="claude"] :is(.pt-action, .pt-key:not([data-on])) { color: #1f1e1d !important; }
+.pt[data-pt-theme="claude"] :is(.pt-toggle, .pt-key)[data-on] {
   background: var(--acc) !important;
   color: #fff !important;
   box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.12) !important;
 }
-.pt[data-pt-theme="claude"] .pt-toggle[data-on] svg { filter: none; }
+.pt[data-pt-theme="claude"] :is(.pt-toggle, .pt-key)[data-on] svg { filter: none; }
 .pt[data-pt-theme="claude"] .pt-btn-label { font-weight: 500; }
 .pt[data-pt-theme="claude"] .pt-pill { background: transparent !important; color: var(--acc) !important; box-shadow: inset 0 0 0 1px currentColor !important; font-weight: 500; }
 .pt[data-pt-theme="claude"] .pt-pill[data-on] { background: var(--acc) !important; color: #fff !important; box-shadow: none !important; }
@@ -359,7 +365,7 @@
 /* Black card stock keys with a paper hairline; on is a swipe of red paint
  * behind the icon. Badges are crooked red stickers. */
 
-.pt[data-pt-theme="vectordelia"] :is(.pt-toggle, .pt-action) {
+.pt[data-pt-theme="vectordelia"] :is(.pt-toggle, .pt-action, .pt-key) {
   border-radius: 0;
   background:
     linear-gradient(170deg, rgba(242, 237, 230, 0.05), transparent 40%),
@@ -367,14 +373,14 @@
   box-shadow: inset 0 0 0 1px rgba(242, 237, 230, 0.16), 3px 3px 0 -1px rgba(224, 20, 44, 0.3) !important;
   color: #a59c96 !important;
 }
-.pt[data-pt-theme="vectordelia"] :is(.pt-toggle, .pt-action) svg { color: var(--acc); }
-.pt[data-pt-theme="vectordelia"] .pt-action { color: #f2ede6 !important; }
-.pt[data-pt-theme="vectordelia"] .pt-toggle[data-on] {
+.pt[data-pt-theme="vectordelia"] :is(.pt-toggle, .pt-action, .pt-key) svg { color: var(--acc); }
+.pt[data-pt-theme="vectordelia"] :is(.pt-action, .pt-key:not([data-on])) { color: #f2ede6 !important; }
+.pt[data-pt-theme="vectordelia"] :is(.pt-toggle, .pt-key)[data-on] {
   background: #141111 !important;
   color: #f2ede6 !important;
   box-shadow: inset 0 0 0 1px rgba(242, 237, 230, 0.4), 3px 3px 0 -1px #e0142c !important;
 }
-.pt[data-pt-theme="vectordelia"] .pt-toggle[data-on]::before {
+.pt[data-pt-theme="vectordelia"] :is(.pt-toggle, .pt-key)[data-on]::before {
   content: "";
   position: absolute;
   z-index: -1;
@@ -384,10 +390,10 @@
   mask: url("../desktop/brush.svg") 0 0 / 100% 100% no-repeat;
   transform: rotate(-7deg);
 }
-.pt[data-pt-theme="vectordelia"] .pt-toggle[data-on] svg { color: #f2ede6; filter: drop-shadow(1.5px 1.5px 0 #000); }
+.pt[data-pt-theme="vectordelia"] :is(.pt-toggle, .pt-key)[data-on] svg { color: #f2ede6; filter: drop-shadow(1.5px 1.5px 0 #000); }
 .pt[data-pt-theme="vectordelia"] .pt-btn-label,
-.pt[data-pt-theme="vectordelia"] .pt-action { font-family: "Barlow Condensed", sans-serif; text-transform: uppercase; letter-spacing: 0.08em; font-size: 12px; }
-.pt[data-pt-theme="vectordelia"] .pt-toggle[data-on] .pt-btn-label { text-shadow: 1px 1px 0 #000; }
+.pt[data-pt-theme="vectordelia"] :is(.pt-action, .pt-key) { font-family: "Barlow Condensed", sans-serif; text-transform: uppercase; letter-spacing: 0.08em; font-size: 12px; }
+.pt[data-pt-theme="vectordelia"] :is(.pt-toggle, .pt-key)[data-on] .pt-btn-label { text-shadow: 1px 1px 0 #000; }
 .pt[data-pt-theme="vectordelia"] .pt-pill {
   border-radius: 0;
   background: transparent !important;
@@ -406,3 +412,12 @@
   box-shadow: 2px 2px 0 #f2ede6;
 }
 .pt[data-pt-theme="vectordelia"] .pt-illus { color: #e0142c !important; opacity: 0.16 !important; }
+
+/* Switches go square on the angular themes, glossy on Aero. */
+.pt:is([data-pt-theme="netrunner"], [data-pt-theme="tactical"], [data-pt-theme="hextech"], [data-pt-theme="frost"], [data-pt-theme="vectordelia"]) :is(.pt-switch, .pt-switch > span) { border-radius: 0; }
+.pt[data-pt-theme="aero"] .pt-switch[data-on] {
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.8) 0%, rgba(255, 255, 255, 0.3) 48%, rgba(255, 255, 255, 0) 50%),
+    var(--acc) !important;
+}
+.pt[data-pt-theme="vectordelia"] .pt-switch[data-on] { background: #e0142c !important; box-shadow: 2px 2px 0 #f2ede6; }
