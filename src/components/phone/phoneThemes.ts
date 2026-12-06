@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import "@fontsource-variable/space-grotesk";
+import "@fontsource-variable/jetbrains-mono";
+import "@fontsource/share-tech-mono";
 import "@fontsource/rajdhani/500.css";
 import "@fontsource/rajdhani/700.css";
 import "@fontsource/righteous";
@@ -21,6 +23,7 @@ import "@fontsource-variable/source-serif-4";
 import "@fontsource-variable/dm-sans";
 import "@fontsource/pirata-one";
 import "./themes-phone.css";
+import "./themes-phone-buttons.css";
 import { DESKTOP_THEMES, type Palette } from "../desktop/themes";
 
 /**

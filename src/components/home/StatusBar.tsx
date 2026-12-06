@@ -54,8 +54,8 @@ function TileHeader({ icon: Icon, label, color }: { icon: LucideIcon; label: str
   return (
     <div className="flex items-center gap-2">
       <span
-        className="flex h-[30px] w-[30px] items-center justify-center rounded-[10px]"
-        style={{ background: color.tint, color: color.accent }}
+        className="pt-icon flex h-[30px] w-[30px] items-center justify-center rounded-[10px]"
+        style={{ "--acc": color.accent, "--tint": color.tint, background: color.tint, color: color.accent } as React.CSSProperties}
       >
         <Icon size={17} />
       </span>
@@ -142,8 +142,9 @@ function ClimateTile({ onOpen, className }: { onOpen: () => void; className?: st
         <BigValue unit="°">{current ?? "—"}</BigValue>
         {mode && (
           <span
-            className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold capitalize"
-            style={style ? { background: style.bg, color: style.fg } : undefined}
+            data-on
+            className="pt-pill inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold capitalize"
+            style={style ? ({ "--acc": style.fg, background: style.bg, color: style.fg } as React.CSSProperties) : undefined}
           >
             {style && <style.icon size={13} />}
             {modeText}
@@ -177,8 +178,8 @@ function QuickActionsTile({
               onClick={() => onRun(action)}
               disabled={empty}
               title={empty ? "No entities configured for this action yet" : action.description}
-              className="flex flex-1 flex-col items-center gap-1.5 rounded-2xl px-1.5 py-2.5 text-center text-xs font-semibold leading-tight text-text transition-transform active:scale-95 disabled:opacity-40"
-              style={{ background: "var(--chip-off)" }}
+              className="pt-btn pt-action flex flex-1 flex-col items-center gap-1.5 rounded-2xl px-1.5 py-2.5 text-center text-xs font-semibold leading-tight text-text transition-transform active:scale-95 disabled:opacity-40"
+              style={{ "--acc": ACTION_ACCENTS[action.key] ?? ACTIONS_COLOR.accent, background: "var(--chip-off)" } as React.CSSProperties}
             >
               <action.icon size={20} style={{ color: ACTION_ACCENTS[action.key] ?? ACTIONS_COLOR.accent }} />
               {action.label}

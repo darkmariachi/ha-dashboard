@@ -31,19 +31,22 @@ export function IconToggleButton({
       }}
       aria-pressed={on}
       title={label}
+      data-on={on || undefined}
       className={clsx(
-        "flex shrink-0 flex-col items-center justify-center transition-[background-color,color,box-shadow,transform] duration-300 active:scale-95",
+        // pt-btn / pt-toggle: hooks for the phone themes (themes-phone.css).
+        "pt-btn pt-toggle flex shrink-0 flex-col items-center justify-center transition-[background-color,color,box-shadow,transform] duration-300 active:scale-95",
         compact ? "h-full min-w-0 max-w-[120px] flex-1 gap-1 rounded-[14px] px-0.5" : "h-[76px] w-[88px] gap-1.5 rounded-[18px] px-1",
       )}
       style={
-        on
+        (on
           ? {
+              "--acc": accent,
               backgroundColor: accent,
               color: "#fff",
               // Glow + soft ring so "on" reads from across the room.
               boxShadow: `0 8px 22px -6px ${accent}, 0 0 0 3px ${accent}38`,
             }
-          : { backgroundColor: "var(--chip-off)", color: accent }
+          : { "--acc": accent, backgroundColor: "var(--chip-off)", color: accent }) as unknown as React.CSSProperties
       }
     >
       <Icon
@@ -57,7 +60,7 @@ export function IconToggleButton({
       />
       <span
         className={clsx(
-          "w-full truncate text-center font-semibold leading-tight",
+          "pt-btn-label w-full truncate text-center font-semibold leading-tight",
           compact ? "text-[10.5px]" : "text-xs",
         )}
       >

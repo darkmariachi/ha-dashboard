@@ -81,11 +81,12 @@ export function RoomCard({
               navigator.vibrate?.(8);
               setLightsOpen(true);
             }}
-            className="mt-2 flex w-fit items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold transition-transform active:scale-95"
+            data-on={hueOn || undefined}
+            className="pt-btn pt-pill mt-2 flex w-fit items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold transition-transform active:scale-95"
             style={
-              hueOn
-                ? { background: color.accent, color: "#fff", boxShadow: `0 4px 12px -4px ${color.accent}` }
-                : { background: "var(--chip-off)", color: color.accent }
+              (hueOn
+                ? { "--acc": color.accent, background: color.accent, color: "#fff", boxShadow: `0 4px 12px -4px ${color.accent}` }
+                : { "--acc": color.accent, background: "var(--chip-off)", color: color.accent }) as unknown as React.CSSProperties
             }
           >
             <SunDim size={14} />
@@ -99,7 +100,7 @@ export function RoomCard({
         strokeWidth={1.1}
         aria-hidden
         className={clsx(
-          "pointer-events-none absolute -bottom-3.5 left-3.5 transition-[opacity,transform] duration-500",
+          "pt-illus pointer-events-none absolute -bottom-3.5 left-3.5 transition-[opacity,transform] duration-500",
           active ? "-translate-y-1 opacity-40" : "opacity-[0.22]",
         )}
         style={{ color: color.accent }}
