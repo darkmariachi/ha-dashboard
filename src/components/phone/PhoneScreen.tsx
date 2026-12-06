@@ -1,5 +1,5 @@
-import { Cctv, ChartColumn, Cpu, House, LayoutGrid, Users, type LucideIcon } from "lucide-react";
-import { createElement, useEffect } from "react";
+import { Cctv, ChartColumn, Cpu, House, LayoutGrid, Palette, Users, type LucideIcon } from "lucide-react";
+import { createElement, useEffect, useState } from "react";
 import { NavLink, Route, Routes, useLocation } from "react-router-dom";
 import clsx from "clsx";
 import {
@@ -36,6 +36,8 @@ import { WhoIsHome } from "../home/WhoIsHome";
 import { VisitorsPanel } from "../visitors/VisitorsPanel";
 import { CardLayout, EditLayoutButton } from "../layout/CardLayout";
 import { setEditingLayout } from "../../lib/layout";
+import { PhoneThemePicker } from "./PhoneThemePicker";
+import { phoneThemeVars, usePhoneTheme } from "./phoneThemes";
 
 /** How often the phone's camera stills refresh (live stream on tap). */
 const CAMERA_SNAPSHOT_MS = 10_000;
@@ -51,7 +53,7 @@ function round(v: number | undefined) {
 
 /** Compact version of the tablet's HomeHero: greeting, then current
  * weather and the next few hours on one swipeable row. */
-function PhoneHeader() {
+function PhoneHeader({ onThemes }: { onThemes: () => void }) {
   const { entities } = useHa();
   const now = useNow(60_000);
   const weather = entities[CURATED_WEATHER_ENTITY];
@@ -65,10 +67,20 @@ function PhoneHeader() {
 
   return (
     <header className="rise hero-shadow mb-5 text-white">
-      <div className="text-[13px] font-medium opacity-85">
-        {now.toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" })}
+      <div className="flex items-start gap-3">
+        <div className="pt-1 text-[13px] font-medium opacity-85">
+          {now.toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" })}
+        </div>
+        <button
+          onClick={onThemes}
+          aria-label="Theme"
+          title="Theme"
+          className="glass ml-auto flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-text active:scale-95 [text-shadow:none]"
+        >
+          <Palette size={17} />
+        </button>
       </div>
-      <h1 className="mt-0.5 text-[26px] font-semibold leading-tight tracking-[-0.5px]">
+      <h1 className="pt-h1 mt-0.5 text-[26px] font-semibold leading-tight tracking-[-0.5px]">
         {greetingFor(now.getHours())},<br />
         {HOUSEHOLD_NAME}
       </h1>
@@ -99,7 +111,7 @@ function PhoneHeader() {
           {nextHours.map((f) => (
             <div
               key={f.datetime}
-              className="flex w-[60px] shrink-0 flex-col items-center gap-1.5 rounded-2xl border border-white/25 bg-white/15 py-2.5 text-xs backdrop-blur-md"
+              className="pt-chip flex w-[60px] shrink-0 flex-col items-center gap-1.5 rounded-2xl border border-white/25 bg-white/15 py-2.5 text-xs backdrop-blur-md"
             >
               {new Date(f.datetime).toLocaleTimeString(undefined, { hour: "numeric" })}
               <WeatherGlyph condition={f.condition} size={20} />
@@ -115,7 +127,7 @@ function PhoneHeader() {
 function PageTitle({ children, editable = true }: { children: React.ReactNode; editable?: boolean }) {
   return (
     <div className="mb-4 flex items-center justify-between gap-3">
-      <h1 className="rise hero-shadow text-[28px] font-semibold tracking-[-0.5px] text-white">{children}</h1>
+      <h1 className="pt-h1 rise hero-shadow text-[28px] font-semibold tracking-[-0.5px] text-white">{children}</h1>
       {editable && <EditLayoutButton />}
     </div>
   );
@@ -236,7 +248,7 @@ const TABS: { to: string; label: string; icon: LucideIcon; end?: boolean }[] = [
 function TabBar() {
   return (
     <nav className="pointer-events-none fixed inset-x-0 bottom-0 z-40 flex justify-center px-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
-      <div className="glass pointer-events-auto flex w-full max-w-sm gap-1 rounded-full p-1.5">
+      <div className="glass pt-tabbar pointer-events-auto flex w-full max-w-sm gap-1 rounded-full p-1.5">
         {TABS.map((tab) => (
           <NavLink
             key={tab.to}
@@ -245,8 +257,8 @@ function TabBar() {
             onClick={() => navigator.vibrate?.(8)}
             className={({ isActive }) =>
               clsx(
-                "flex flex-1 flex-col items-center gap-0.5 rounded-full py-2 text-[11px] font-semibold transition-colors",
-                isActive ? "bg-[var(--chip-off)] text-text" : "text-text-dim",
+                "pt-tab flex flex-1 flex-col items-center gap-0.5 rounded-full py-2 text-[11px] font-semibold transition-colors",
+                isActive ? "active bg-[var(--chip-off)] text-text" : "text-text-dim",
               )
             }
           >
@@ -270,6 +282,11 @@ export function PhoneScreen() {
   const { pathname } = useLocation();
   const weather = entities[CURATED_WEATHER_ENTITY];
   const isNight = isNightFor(entities["sun.sun"]?.state);
+  const { theme, setTheme } = usePhoneTheme();
+  const [picking, setPicking] = useState(false);
+  // Weather is the original look: photo backdrop, day/night glass. Any
+  // other theme brings its own backdrop and colors (themes-phone.css).
+  const themed = theme.palette !== undefined;
 
   // Rearranging is per tab: leaving the tab ends it.
   useEffect(() => {
@@ -277,8 +294,13 @@ export function PhoneScreen() {
   }, [pathname]);
 
   return (
-    <div className={clsx("relative h-full", isNight && "home-night")} data-sheet-root>
-      <WeatherBackground condition={weather?.state} isNight={isNight} />
+    <div
+      className={clsx("relative h-full", themed ? "pt" : isNight && "home-night")}
+      data-pt-theme={themed ? theme.id : undefined}
+      style={phoneThemeVars(theme)}
+      data-sheet-root
+    >
+      {themed ? <div className="pt-fx pt-fx--screen" /> : <WeatherBackground condition={weather?.state} isNight={isNight} />}
 
       {/* Keyed by path so switching tabs starts at the top and replays the
           entrance animation. No z-index on purpose: that would trap the
@@ -293,7 +315,7 @@ export function PhoneScreen() {
             index
             element={
               <>
-                <PhoneHeader />
+                <PhoneHeader onThemes={() => setPicking(true)} />
                 <StatusBar variant="phone" />
                 <div className="mt-4 flex justify-center">
                   <EditLayoutButton />
@@ -313,6 +335,16 @@ export function PhoneScreen() {
       <QuickActionLink />
       <ThermostatAwayLink />
       <AlarmLink />
+      {picking && (
+        <PhoneThemePicker
+          current={theme.id}
+          onPick={(id) => {
+            setTheme(id);
+            setPicking(false);
+          }}
+          onClose={() => setPicking(false)}
+        />
+      )}
     </div>
   );
 }
