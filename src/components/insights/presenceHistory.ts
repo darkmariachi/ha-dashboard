@@ -212,3 +212,23 @@ export function clock(t: number) {
 export function placeLabel(state: string) {
   return state === "not_home" ? "Away" : state === "home" ? "Home" : state;
 }
+
+/**
+ * When the current home/away stretch began, with the same cleanup as the
+ * history view: an HA restart or a short Wi-Fi drop doesn't restart it.
+ * Null when the history doesn't end in `state` (it changed since the fetch).
+ */
+export function runStart(points: StatePoint[], state: string, now: number): number | null {
+  const segs = segments(points, 0, now);
+  if (!segs.length) return null;
+  const last = segs[segs.length - 1];
+  const isHome = state === "home";
+  if ((last.state === "home") !== isHome) return null;
+  if (isHome) {
+    const spans = homeSpans(segs);
+    return spans[spans.length - 1].start;
+  }
+  let i = segs.length - 1;
+  while (i > 0 && segs[i - 1].state !== "home") i--;
+  return segs[i].start;
+}

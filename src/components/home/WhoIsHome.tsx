@@ -2,6 +2,8 @@ import clsx from "clsx";
 import { HOUSEHOLD_PEOPLE } from "../../config/curatedHome";
 import { useHa } from "../../ha/HaProvider";
 import { useNow } from "../../lib/useNow";
+import { runStart } from "../insights/presenceHistory";
+import { useStateHistory } from "./useStateHistory";
 
 const HOME_GREEN = "#3ee08f";
 
@@ -13,8 +15,8 @@ function statusText(state: string | undefined) {
   return state;
 }
 
-function since(iso: string, now: Date, home: boolean) {
-  const t = new Date(iso);
+function since(at: number, now: Date, home: boolean) {
+  const t = new Date(at);
   const mins = Math.round((now.getTime() - t.getTime()) / 60000);
   if (mins < 1) return "just now";
   // Arrivals read best as a clock time, absences as a duration.
@@ -32,6 +34,9 @@ function since(iso: string, now: Date, home: boolean) {
 export function WhoIsHome({ size = 44 }: { size?: number }) {
   const { entities, hassUrl } = useHa();
   const now = useNow(60_000);
+  // last_changed resets on every HA restart and Wi-Fi blip, so work out the
+  // real arrival/departure from the last week of history instead.
+  const history = useStateHistory(HOUSEHOLD_PEOPLE, 7 * 24, { refreshMs: 5 * 60 * 1000 });
 
   return (
     <div className="flex flex-wrap gap-2.5 [text-shadow:none]">
@@ -42,6 +47,9 @@ export function WhoIsHome({ size = 44 }: { size?: number }) {
         const picture = person.attributes.entity_picture as string | undefined;
         const status = statusText(person.state);
         const home = person.state === "home";
+        const at =
+          (history?.[id] && runStart(history[id], person.state, now.getTime())) ||
+          new Date(person.last_changed).getTime();
 
         return (
           <div
@@ -71,7 +79,7 @@ export function WhoIsHome({ size = 44 }: { size?: number }) {
             <div className="leading-tight">
               <div className="text-sm font-semibold">{name}</div>
               <div className="text-xs opacity-85">
-                {status ? `${status} · ${since(person.last_changed, now, home)}` : "Not tracked yet"}
+                {status ? `${status} · ${since(at, now, home)}` : "Not tracked yet"}
               </div>
             </div>
           </div>
