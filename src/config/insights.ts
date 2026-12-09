@@ -20,7 +20,6 @@ export const INSIGHT_LIGHTS: InsightLight[] = [
       .filter((t) => t.icon === Lightbulb || t.icon === Sparkles)
       .map((t) => ({ entityId: t.entityId, label: t.label, room: room.name })),
   ]),
-  { entityId: "switch.andy_s_bedroom_light", label: "Light", room: "Andy's Room" },
 ];
 
 /** How often the Insights tab refetches history. */

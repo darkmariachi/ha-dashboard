@@ -14,6 +14,7 @@ export type RoomIllustrationKey =
   | "livingRoom"
   | "office"
   | "bedroom"
+  | "kidsRoom"
   | "driveway"
   | "diningRoom"
   | "backyard"
@@ -95,6 +96,12 @@ export const CURATED_ROOMS: CuratedRoom[] = [
       { entityId: "switch.bedroom_fan_switch", label: "Fan", icon: Fan },
       { entityId: "switch.bedroom_flood_light_switch", label: "Flood", icon: Lightbulb },
     ],
+  },
+  {
+    key: "andys_room",
+    name: "Andy's Room",
+    illustration: "kidsRoom",
+    toggles: [{ entityId: "switch.andy_s_bedroom_light", label: "Light", icon: Lightbulb }],
   },
   {
     key: "driveway",
@@ -321,9 +328,7 @@ export const ALL_OFF_KEEP: string[] = ["light.office"];
 
 /** Indoor lights that aren't on the Home screen's room grid but should still
  * go off with everything else. */
-export const ALL_OFF_EXTRA: { entityId: string; label: string; room: string }[] = [
-  { entityId: "switch.andy_s_bedroom_light", label: "Light", room: "Andy's Room" },
-];
+export const ALL_OFF_EXTRA: { entityId: string; label: string; room: string }[] = [];
 
 export interface QuickAction {
   key: string;

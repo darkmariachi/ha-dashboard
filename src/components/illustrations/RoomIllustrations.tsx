@@ -1,4 +1,4 @@
-import { Bed, Car, ChefHat, Gamepad2, Sofa, Trees, UtensilsCrossed, type LucideIcon, Monitor } from "lucide-react";
+import { Bed, BedSingle, Car, ChefHat, Gamepad2, Sofa, Trees, UtensilsCrossed, type LucideIcon, Monitor } from "lucide-react";
 import type { RoomIllustrationKey } from "../../config/curatedHome";
 
 /**
@@ -12,6 +12,7 @@ export const ROOM_ILLUSTRATIONS: Record<RoomIllustrationKey, LucideIcon> = {
   livingRoom: Sofa,
   office: Monitor,
   bedroom: Bed,
+  kidsRoom: BedSingle,
   driveway: Car,
   diningRoom: UtensilsCrossed,
   backyard: Trees,
