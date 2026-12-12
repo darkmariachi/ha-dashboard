@@ -80,6 +80,7 @@ import { ThemePicker } from "./ThemePicker";
 import { CameraWall } from "./CameraWall";
 import { GrillPanel } from "./grill";
 import { PrinterPanel } from "./printer";
+import { PRINTERS } from "../../config/printer";
 import { themeVars, useDesktopTheme, type DesktopTheme } from "./themes";
 
 interface Page {
@@ -119,7 +120,9 @@ function Overview({ go }: { go: (k: string) => void }) {
     <>
       <KpiRow go={go} />
       <GrillPanel delay={60} />
-      <PrinterPanel activeOnly delay={70} />
+      {PRINTERS.map((pr) => (
+        <PrinterPanel key={pr.name} printer={pr} activeOnly delay={70} />
+      ))}
       <div className="grid gap-3 xl:grid-cols-12">
         <PowerPanel className="xl:col-span-7" height={196} delay={80} />
         <WeatherPanel className="xl:col-span-5" delay={120} />
@@ -214,7 +217,11 @@ function Devices() {
       <DevicesSummary />
       <FleetTable delay={60} />
       <ServerPanel delay={100} />
-      <PrinterPanel delay={120} />
+      <div className="grid items-start gap-3">
+        {PRINTERS.map((pr) => (
+          <PrinterPanel key={pr.name} printer={pr} delay={120} />
+        ))}
+      </div>
       <div className="grid gap-3 xl:grid-cols-3">
         {CURATED_COMPUTERS.filter((c) => c.key !== "skylab").map((c, i) => (
           <WorkstationPanel key={c.key} c={c} index={i} />

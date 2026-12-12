@@ -1,4 +1,4 @@
-import { AlertTriangle, Clock, Layers, Lightbulb, Printer } from "lucide-react";
+import { AlertTriangle, Clock, Layers, Lightbulb, Pause, Printer } from "lucide-react";
 import clsx from "clsx";
 import type { HassEntity } from "home-assistant-js-websocket";
 import { PRINTERS, type PrinterConfig } from "../../config/printer";
@@ -9,8 +9,8 @@ import { CameraCard } from "../cards/CameraCard";
 const ACCENT = "#2f9e6a";
 const TINT = "#d7f2e3";
 const LIGHT = "#f0b429";
-const WARN_BG = "#fff1d6";
-const WARN_FG = "#8a5a00";
+const PAUSE = "#d97706";
+const ERROR = "#c0392b";
 const CAMERA_SNAPSHOT_MS = 10_000;
 
 const num = (e: HassEntity | undefined) => {
@@ -168,7 +168,7 @@ export function usePrinter(cfg: PrinterConfig = PRINTERS[0]) {
   return {
     cfg, exists, now, raw, label, status, offline, printing, paused, preparing, active, done, failed, stage,
     progress, remainingH, end, layer, layers, task, weight, length, plate, objects, skipped, speed,
-    nozzle, nozzleTarget, bed, bedTarget, lightOn, lightReady, toggleLight, cover, alert,
+    nozzle, nozzleTarget, bed, bedTarget, lightOn, lightReady, toggleLight, cover, alert, printErr,
     ams, external, activeColor, activeName: activeTray?.name as string | undefined,
   };
 }
@@ -256,9 +256,22 @@ export function PrinterCard({ printer, index = 0 }: { printer?: PrinterConfig; i
       </div>
 
       {p.alert && (
-        <div className="flex items-center gap-2 rounded-2xl px-3 py-2 text-xs font-semibold" style={{ background: WARN_BG, color: WARN_FG }}>
-          <AlertTriangle size={14} className="shrink-0" />
-          <span className="line-clamp-2">{p.alert}</span>
+        <div className="flex items-center gap-3 rounded-2xl px-3 py-2.5 text-white" style={{ background: ERROR }}>
+          <AlertTriangle size={18} className="shrink-0" />
+          <div className="min-w-0 text-[13px] leading-snug">
+            <div className="font-semibold">{p.printErr ? "Print error" : "Printer needs attention"}</div>
+            <div className="line-clamp-3 opacity-90">{p.alert}</div>
+          </div>
+        </div>
+      )}
+
+      {p.paused && !p.alert && (
+        <div className="flex items-center gap-3 rounded-2xl px-3 py-2.5 text-white" style={{ background: PAUSE }}>
+          <Pause size={18} className="shrink-0 animate-pulse" />
+          <div className="min-w-0 text-[13px] leading-snug">
+            <div className="font-semibold">Paused{p.layer !== undefined ? ` at layer ${Math.round(p.layer)}` : ""}</div>
+            <div className="opacity-90">Time to drop in the washers? Resume from the printer or Bambu Handy.</div>
+          </div>
         </div>
       )}
 

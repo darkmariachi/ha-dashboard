@@ -1,4 +1,4 @@
-import { AlertTriangle, Lightbulb, Printer } from "lucide-react";
+import { AlertTriangle, Lightbulb, Pause, Printer } from "lucide-react";
 import { PRINTERS, type PrinterConfig } from "../../config/printer";
 import { finishAt, hoursLeft, usePrinter, type Spool } from "../home/PrinterCard";
 import { Btn, C, Dot, KV, Label, Panel, Ring } from "./ui";
@@ -66,6 +66,13 @@ export function PrinterPanel({
         <div className="mb-3 flex items-center gap-2 rounded-md border px-3 py-2 text-[11.5px] font-semibold" style={{ borderColor: `${C.red}66`, color: C.red, background: `${C.red}12` }}>
           <AlertTriangle size={13} className="shrink-0" />
           {p.alert}
+        </div>
+      )}
+
+      {p.paused && !p.alert && (
+        <div className="mb-3 flex items-center gap-2 rounded-md border px-3 py-2 text-[11.5px] font-semibold" style={{ borderColor: C.amber, color: C.amber, background: `${C.amber}1f` }}>
+          <Pause size={13} className="shrink-0 animate-pulse" />
+          Paused{p.layer !== undefined ? ` at layer ${Math.round(p.layer)}` : ""}: time to drop in the washers?
         </div>
       )}
 

@@ -25,6 +25,7 @@ import { AlarmLink } from "./AlarmLink";
 import { YouTubeCard } from "../devices/YouTubeCard";
 import { GrillCard } from "../home/GrillCard";
 import { PrinterCard } from "../home/PrinterCard";
+import { PRINTERS } from "../../config/printer";
 import { RoomCard } from "../home/RoomCard";
 import { StatusBar } from "../home/StatusBar";
 import { SprinklersCard } from "../home/SprinklersCard";
@@ -206,7 +207,11 @@ function DevicesTab() {
         className="flex flex-col gap-3"
         items={[
           { id: "grill", label: "Grill", node: <GrillCard /> },
-          { id: "printer", label: "3D printer", node: <PrinterCard /> },
+          ...PRINTERS.map((pr, i) => ({
+            id: i === 0 ? "printer" : `printer.${pr.name}`,
+            label: PRINTERS.length > 1 ? pr.name : "3D printer",
+            node: <PrinterCard printer={pr} />,
+          })),
           { id: "youtube", label: "YouTube", node: <YouTubeCard /> },
           ...CURATED_COMPUTERS.map((c, i) => ({
             id: `computer.${c.key}`,
