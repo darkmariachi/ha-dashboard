@@ -1,6 +1,6 @@
 import { AlertTriangle, Lightbulb, Pause, Printer } from "lucide-react";
 import { PRINTERS, type PrinterConfig } from "../../config/printer";
-import { finishAt, hoursLeft, usePrinter, type Spool } from "../home/PrinterCard";
+import { finishAt, hoursLeft, usePrinter, type Spool, type Tool } from "../home/PrinterCard";
 import { Btn, C, Dot, KV, Label, Panel, Ring } from "./ui";
 import { CameraTile } from "./monitor";
 
@@ -17,6 +17,28 @@ function SpoolDot({ s }: { s: Spool }) {
       />
       <span className="w-full truncate text-center text-[10px] uppercase tracking-[0.08em]" style={{ color: s.active ? C.text : C.dim }}>
         {s.empty ? "empty" : (s.type || s.name).replace(/^Generic /, "")}
+      </span>
+    </div>
+  );
+}
+
+function ToolDot({ t }: { t: Tool }) {
+  return (
+    <div className="flex min-w-0 flex-1 flex-col items-center gap-1.5" title={`Tool ${t.n}: ${t.mounted ? "mounted" : "docked"}${t.type ? ` · ${t.type}` : ""}`}>
+      <span
+        className="dx-num flex h-6 w-6 items-center justify-center rounded text-[10px] font-bold"
+        style={{
+          background: t.color ?? "rgb(var(--dx-ink) / 0.12)",
+          color: "#fff",
+          textShadow: "0 1px 2px rgba(0,0,0,0.7)",
+          border: "1px solid rgb(var(--dx-ink) / 0.2)",
+          boxShadow: t.mounted ? `0 0 0 2px ${C.green}, 0 0 12px ${C.green}` : undefined,
+        }}
+      >
+        {t.n}
+      </span>
+      <span className="w-full truncate text-center text-[10px] uppercase tracking-[0.08em]" style={{ color: t.mounted ? C.text : C.dim }}>
+        {t.mounted ? "on" : t.type || "—"}
       </span>
     </div>
   );
@@ -79,13 +101,13 @@ export function PrinterPanel({
       <div className="grid gap-5 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)_minmax(0,1fr)]">
         {/* Camera, or the last job's thumbnail when idle */}
         <div className="min-w-0">
-          {p.active ? (
+          {p.active && p.cameraLive ? (
             <CameraTile entityId={p.cfg.camera} label={p.cfg.name} everyMs={5000} className="block aspect-video w-full" />
           ) : (
             <div className="flex items-center gap-3">
               {p.cover && <img src={p.cover} alt="" className="h-16 w-16 rounded-md border border-dx-line object-contain" />}
               <div className="min-w-0">
-                <Label>{p.done ? "Last print · finished" : p.failed ? "Last print · failed" : "Last print"}</Label>
+                <Label>{p.active ? "Now printing" : p.done ? "Last print · finished" : p.failed ? "Last print · failed" : "Last print"}</Label>
                 <div className="truncate text-[13px] text-dx-text">{p.task ?? "—"}</div>
               </div>
             </div>
@@ -104,6 +126,7 @@ export function PrinterPanel({
                   </div>
                   {p.remainingH !== undefined && <div className="dx-num text-[22px] font-light text-dx-text">{hoursLeft(p.remainingH)}</div>}
                   {p.end !== undefined && <div className="dx-num text-[11px] text-dx-dim">done {finishAt(p.end, p.now)}</div>}
+                  {p.elapsedH !== undefined && p.elapsedH > 0 && <div className="dx-num text-[11px] text-dx-dim">{hoursLeft(p.elapsedH)} elapsed</div>}
                 </div>
               </div>
               <div>
@@ -117,6 +140,8 @@ export function PrinterPanel({
             <div>
               <KV k="Nozzle" v={p.nozzle !== undefined ? `${Math.round(p.nozzle)}°C` : "—"} />
               <KV k="Bed" v={p.bed !== undefined ? `${Math.round(p.bed)}°C` : "—"} />
+              {p.chamber !== undefined && <KV k="Chamber" v={`${Math.round(p.chamber)}°C`} />}
+              {p.doorOpen !== undefined && <KV k="Door" v={p.doorOpen ? "Open" : "Closed"} color={p.doorOpen ? C.amber : undefined} />}
             </div>
           )}
         </div>
@@ -127,6 +152,25 @@ export function PrinterPanel({
             <div>
               <KV k="Nozzle" v={`${p.nozzle !== undefined ? Math.round(p.nozzle) : "—"}° / ${p.nozzleTarget !== undefined ? Math.round(p.nozzleTarget) : "—"}°C`} color={C.pink} />
               <KV k="Bed" v={`${p.bed !== undefined ? Math.round(p.bed) : "—"}° / ${p.bedTarget !== undefined ? Math.round(p.bedTarget) : "—"}°C`} color={C.amber} />
+              {p.chamber !== undefined && <KV k="Chamber" v={`${Math.round(p.chamber)}°C`} />}
+              {p.doorOpen !== undefined && <KV k="Door" v={p.doorOpen ? "Open" : "Closed"} color={p.doorOpen ? C.amber : undefined} />}
+            </div>
+          )}
+          {p.tools.length > 0 && (
+            <div className="flex flex-col gap-2">
+              <div className="flex items-baseline justify-between">
+                <Label>Tool heads</Label>
+                <span className="dx-num text-[10.5px] text-dx-dim">
+                  {p.mountedTool
+                    ? `T${p.mountedTool.n} on${p.mountedTool.temp !== undefined ? ` · ${Math.round(p.mountedTool.temp)}°C` : ""}`
+                    : "none mounted"}
+                </span>
+              </div>
+              <div className="flex gap-1">
+                {p.tools.map((t) => (
+                  <ToolDot key={t.n} t={t} />
+                ))}
+              </div>
             </div>
           )}
           {p.ams.map((u) => (
@@ -138,7 +182,7 @@ export function PrinterPanel({
                   {u.temp !== undefined && ` · ${Math.round(u.temp)}°C`}
                 </span>
               </div>
-              <div className="flex gap-1.5">
+              <div className={u.spools.length > 5 ? "flex gap-1" : "flex gap-1.5"}>
                 {u.spools.map((s) => (
                   <SpoolDot key={s.id} s={s} />
                 ))}

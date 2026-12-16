@@ -1,4 +1,4 @@
-import { AlertTriangle, Clock, Layers, Lightbulb, Pause, Printer } from "lucide-react";
+import { AlertTriangle, Clock, DoorClosed, DoorOpen, Layers, Lightbulb, Pause, Printer, Timer } from "lucide-react";
 import clsx from "clsx";
 import type { HassEntity } from "home-assistant-js-websocket";
 import { PRINTERS, type PrinterConfig } from "../../config/printer";
@@ -18,6 +18,11 @@ const num = (e: HassEntity | undefined) => {
   return Number.isFinite(v) ? v : undefined;
 };
 const live = (e: HassEntity | undefined) => !!e && e.state !== "unavailable" && e.state !== "unknown";
+/** A temperature in °C, whatever unit HA reports it in (the P3C's AMS and hotend rack report °F). */
+const celsius = (e: HassEntity | undefined) => {
+  const v = num(e);
+  return v !== undefined && /F$/.test((e?.attributes.unit_of_measurement as string | undefined) ?? "") ? ((v - 32) * 5) / 9 : v;
+};
 
 /** "4 h 12 min", "35 min". */
 export function hoursLeft(h: number) {
@@ -49,6 +54,8 @@ const STATUS: Record<string, string> = {
 
 const humanize = (s: string) => (s ? s.charAt(0).toUpperCase() + s.slice(1).replace(/_/g, " ") : s);
 
+export type Tool = { n: number; mounted: boolean; type: string; color: string | undefined; temp: number | undefined };
+
 export type Spool = {
   id: string;
   slot: string;
@@ -62,7 +69,8 @@ export type Spool = {
 function spoolOf(e: HassEntity | undefined, slot: string): Spool | null {
   if (!e) return null;
   const a = e.attributes;
-  const empty = a.empty === true || e.state === "Empty" || e.state === "unavailable";
+  // An unread slot (no RFID tag, nothing loaded) reports "?" on the AMS 3P.
+  const empty = a.empty === true || e.state === "Empty" || e.state === "unavailable" || e.state === "?" || e.state === "";
   // Bambu colors are #RRGGBBAA; drop the alpha so a clear spool still shows.
   const raw = (a.color as string | undefined) ?? "";
   const color = /^#[0-9a-f]{8}$/i.test(raw) ? raw.slice(0, 7) : raw || "#888888";
@@ -121,6 +129,11 @@ export function usePrinter(cfg: PrinterConfig = PRINTERS[0]) {
   const nozzleTarget = num(e(cfg.nozzleTarget));
   const bed = num(e(cfg.bed));
   const bedTarget = num(e(cfg.bedTarget));
+  const chamber = celsius(e(cfg.chamber));
+  const doorEnt = e(cfg.door);
+  const doorOpen = live(doorEnt) ? doorEnt!.state === "on" : undefined;
+  const elapsedH = num(e(cfg.elapsed));
+  const cameraLive = live(e(cfg.camera)) && !offline;
 
   const lightEnt = e(cfg.light);
   const lightOn = lightEnt?.state === "on";
@@ -146,10 +159,28 @@ export function usePrinter(cfg: PrinterConfig = PRINTERS[0]) {
     .map((u) => ({
       name: u.name,
       humidity: num(e(u.humidity)),
-      temp: num(e(u.temp)),
+      temp: celsius(e(u.temp)),
       spools: u.trays.map((id, i) => spoolOf(e(id), `${i + 1}`)).filter((s): s is Spool => !!s),
     }))
     .filter((u) => u.spools.length > 0);
+  // Tool changer (P3C hotend rack): which head is on the toolhead, and what each docked head is loaded with.
+  const tools = cfg.tools
+    .map((t, i): Tool | null => {
+      const ent = e(t.state);
+      if (!live(ent) || ent!.state === "empty") return null;
+      const a = ent!.attributes;
+      const slot = a.ams_slot as number | null | undefined;
+      const spool = slot ? ams.flatMap((u) => u.spools).find((s) => s.slot === String(slot)) : undefined;
+      return {
+        n: i + 1,
+        mounted: ent!.state === "mounted",
+        type: (a.filament_type as string | undefined) || (a.filament_name as string | undefined) || "",
+        color: spool && !spool.empty ? spool.color : undefined,
+        temp: celsius(e(t.temp)),
+      };
+    })
+    .filter((t): t is Tool => !!t);
+  const mountedTool = tools.find((t) => t.mounted);
   const external = spoolOf(e(cfg.external), "Ext");
   const activeTray = live(e(cfg.activeTray)) ? e(cfg.activeTray)!.attributes : undefined;
   const activeColor = (() => {
@@ -168,7 +199,7 @@ export function usePrinter(cfg: PrinterConfig = PRINTERS[0]) {
   return {
     cfg, exists, now, raw, label, status, offline, printing, paused, preparing, active, done, failed, stage,
     progress, remainingH, end, layer, layers, task, weight, length, plate, objects, skipped, speed,
-    nozzle, nozzleTarget, bed, bedTarget, lightOn, lightReady, toggleLight, cover, alert, printErr,
+    nozzle, nozzleTarget, bed, bedTarget, chamber, doorOpen, elapsedH, cameraLive, tools, mountedTool, lightOn, lightReady, toggleLight, cover, alert, printErr,
     ams, external, activeColor, activeName: activeTray?.name as string | undefined,
   };
 }
@@ -186,11 +217,35 @@ function Temp({ label, value, target }: { label: string; value: number | undefin
   );
 }
 
-function SpoolChip({ s }: { s: Spool }) {
+/** One head in the tool changer's rack; the mounted one is ringed. */
+function ToolChip({ t }: { t: Tool }) {
+  return (
+    <div className="flex min-w-0 flex-1 flex-col items-center gap-1" title={`Tool ${t.n}: ${t.mounted ? "mounted" : "docked"}${t.type ? ` · ${t.type}` : ""}`}>
+      <span
+        className={clsx("flex h-7 w-7 items-center justify-center rounded-lg text-[11px] font-bold tabular-nums", t.mounted && "ring-2 ring-offset-2")}
+        style={{
+          background: t.color ?? "rgba(127,127,127,0.25)",
+          color: "#fff",
+          textShadow: "0 1px 2px rgba(0,0,0,0.6)",
+          border: "1px solid rgba(0,0,0,0.15)",
+          "--tw-ring-color": ACCENT,
+          "--tw-ring-offset-color": "var(--glass)",
+        } as React.CSSProperties}
+      >
+        {t.n}
+      </span>
+      <span className={clsx("w-full truncate text-center text-[10px] leading-tight", t.mounted ? "font-semibold text-text" : "text-text-dim")}>
+        {t.mounted ? "On" : t.type || "—"}
+      </span>
+    </div>
+  );
+}
+
+function SpoolChip({ s, small }: { s: Spool; small?: boolean }) {
   return (
     <div className="flex min-w-0 flex-1 flex-col items-center gap-1" title={`${s.slot}: ${s.empty ? "empty" : s.name}`}>
       <span
-        className={clsx("relative flex h-9 w-9 items-center justify-center rounded-full text-[10px] font-bold", s.active && "ring-2 ring-offset-2")}
+        className={clsx("relative flex shrink-0 items-center justify-center rounded-full text-[10px] font-bold", small ? "h-7 w-7" : "h-9 w-9", s.active && "ring-2 ring-offset-2")}
         style={{
           background: s.empty ? "transparent" : s.color,
           border: s.empty ? "2px dashed rgba(127,127,127,0.5)" : "1px solid rgba(0,0,0,0.15)",
@@ -237,6 +292,16 @@ export function PrinterCard({ printer, index = 0 }: { printer?: PrinterConfig; i
           <div className="text-[19px] font-semibold tracking-[-0.3px] text-text">{p.cfg.name}</div>
           <div className={clsx("truncate text-[13px]", p.failed || p.alert ? "font-semibold text-warn" : "text-text-dim")}>{p.status}</div>
         </div>
+        {p.doorOpen !== undefined && !p.offline && (
+          <span
+            className={clsx("flex shrink-0 items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-semibold", p.doorOpen ? "text-white" : "text-text-dim")}
+            style={{ background: p.doorOpen ? PAUSE : "var(--chip-off)" }}
+            title={p.doorOpen ? "Door open" : "Door closed"}
+          >
+            {p.doorOpen ? <DoorOpen size={13} /> : <DoorClosed size={13} />}
+            {p.doorOpen ? "Open" : "Closed"}
+          </span>
+        )}
         {p.lightReady && (
           <button
             onClick={p.toggleLight}
@@ -313,6 +378,11 @@ export function PrinterCard({ printer, index = 0 }: { printer?: PrinterConfig; i
                     {p.end !== undefined && <> · done {finishAt(p.end, p.now)}</>}
                   </span>
                 )}
+                {p.elapsedH !== undefined && p.elapsedH > 0 && (
+                  <span className="flex items-center gap-1">
+                    <Timer size={12} /> {hoursLeft(p.elapsedH)} in
+                  </span>
+                )}
                 {p.layer !== undefined && p.layers ? (
                   <span className="flex items-center gap-1 tabular-nums">
                     <Layers size={12} /> {Math.round(p.layer)} / {Math.round(p.layers)}
@@ -326,19 +396,37 @@ export function PrinterCard({ printer, index = 0 }: { printer?: PrinterConfig; i
       )}
 
       {/* Camera while something's going on */}
-      {p.active && cam && <CameraCard ent={cam} bare snapshotEveryMs={CAMERA_SNAPSHOT_MS} />}
+      {p.active && cam && p.cameraLive && <CameraCard ent={cam} bare snapshotEveryMs={CAMERA_SNAPSHOT_MS} />}
 
       {/* Temperatures (only interesting while heated) */}
       {(p.active || (p.nozzle ?? 0) > 50 || (p.bed ?? 0) > 40) && (
         <div className="flex gap-2">
           <Temp label="Nozzle" value={p.nozzle} target={p.nozzleTarget} />
           <Temp label="Bed" value={p.bed} target={p.bedTarget} />
+          {p.chamber !== undefined && <Temp label="Chamber" value={p.chamber} target={undefined} />}
         </div>
       )}
 
       {/* Filament */}
-      {(p.ams.length > 0 || p.external) && (
+      {(p.ams.length > 0 || p.external || p.tools.length > 0) && (
         <div className="flex flex-col gap-2.5 rounded-2xl p-3" style={{ background: "var(--chip-off)" }}>
+          {p.tools.length > 0 && (
+            <div className="flex flex-col gap-2">
+              <div className="flex items-baseline justify-between text-xs text-text-dim">
+                <span className="text-sm font-semibold text-text">Tool heads</span>
+                <span className="tabular-nums">
+                  {p.mountedTool
+                    ? `Tool ${p.mountedTool.n} mounted${p.mountedTool.type ? ` · ${p.mountedTool.type}` : ""}${p.mountedTool.temp !== undefined ? ` · ${Math.round(p.mountedTool.temp)}°C` : ""}`
+                    : "None mounted"}
+                </span>
+              </div>
+              <div className="flex gap-1.5">
+                {p.tools.map((t) => (
+                  <ToolChip key={t.n} t={t} />
+                ))}
+              </div>
+            </div>
+          )}
           {p.ams.map((u) => (
             <div key={u.name} className="flex flex-col gap-2">
               <div className="flex items-baseline justify-between text-xs text-text-dim">
@@ -348,9 +436,9 @@ export function PrinterCard({ printer, index = 0 }: { printer?: PrinterConfig; i
                   {u.temp !== undefined && ` · ${Math.round(u.temp)}°C`}
                 </span>
               </div>
-              <div className="flex gap-2">
+              <div className={clsx("flex", u.spools.length > 5 ? "gap-1" : "gap-2")}>
                 {u.spools.map((s) => (
-                  <SpoolChip key={s.id} s={s} />
+                  <SpoolChip key={s.id} s={s} small={u.spools.length > 5} />
                 ))}
               </div>
             </div>
