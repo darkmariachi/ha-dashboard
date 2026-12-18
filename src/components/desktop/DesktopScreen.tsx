@@ -123,6 +123,7 @@ function Overview({ go }: { go: (k: string) => void }) {
       {PRINTERS.map((pr) => (
         <PrinterPanel key={pr.name} printer={pr} activeOnly delay={70} />
       ))}
+      <TvPanel wide delay={75} />
       <div className="grid gap-3 xl:grid-cols-12">
         <PowerPanel className="xl:col-span-7" height={196} delay={80} />
         <WeatherPanel className="xl:col-span-5" delay={120} />

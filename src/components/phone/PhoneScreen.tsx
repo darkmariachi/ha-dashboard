@@ -29,7 +29,6 @@ import { PRINTERS } from "../../config/printer";
 import { RoomCard } from "../home/RoomCard";
 import { StatusBar } from "../home/StatusBar";
 import { SprinklersCard } from "../home/SprinklersCard";
-import { TvCard } from "../home/TvCard";
 import { VacuumCard } from "../home/VacuumCard";
 import { weatherIcon, weatherLabel } from "../home/statusIcons";
 import { useWeatherForecast } from "../home/useWeatherForecast";
@@ -148,7 +147,6 @@ function RoomsTab() {
             label: room.name,
             node: <RoomCard room={room} index={i} />,
           })),
-          { id: "tv", label: "TV", node: <TvCard index={CURATED_ROOMS.length} /> },
           { id: "vacuum", label: "Vacuum", node: <VacuumCard index={CURATED_ROOMS.length + 1} /> },
           { id: "sprinklers", label: "Sprinklers", node: <SprinklersCard index={CURATED_ROOMS.length + 2} /> },
         ]}

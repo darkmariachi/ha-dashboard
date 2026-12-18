@@ -1,3 +1,4 @@
+import { TvCard } from "./TvCard";
 import { CardLayout } from "../layout/CardLayout";
 import {
   DoorClosed,
@@ -384,6 +385,7 @@ export function StatusBar({ variant = "tablet" }: { variant?: "tablet" | "phone"
           items={[
             { id: "actions", label: "Quick actions", className: "col-span-2", node: <QuickActionsTile onRun={runAction} className="min-h-0" /> },
             { id: "onnow", label: "On now", className: "col-span-2", node: <OnNowTile className="min-h-0" onOpen={() => setOnNowOpen(true)} /> },
+            { id: "tv", label: "TVs", className: "col-span-2", node: <TvCard index={0} /> },
             { id: "power", label: "Power", node: <PowerTile onOpen={() => setPowerOpen(true)} /> },
             { id: "climate", label: "Climate", node: <ClimateTile onOpen={() => setClimateOpen(true)} /> },
             { id: "doors", label: "Doors", className: "col-span-2", node: <DoorsTile className="min-h-0" onOpen={() => setDoorsOpen(true)} /> },

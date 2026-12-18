@@ -24,11 +24,13 @@ import {
   CURATED_TVS,
   CURATED_VACUUM,
   TV_APPS,
+  type CuratedTv,
   type CuratedRoom,
 } from "../../config/curatedHome";
 import { DESKTOP_INDOOR } from "../../config/desktop";
 import { useHa } from "../../ha/HaProvider";
 import { useNow } from "../../lib/useNow";
+import { presentTvs, tvState } from "../../lib/tv";
 import { LightSheet } from "../home/LightSheet";
 import { useOnNow } from "../home/OnNowModal";
 import { useEntityHistory } from "../home/useEntityHistory";
@@ -247,60 +249,65 @@ export function OnNowPanel({ delay = 0, className }: { delay?: number; className
 
 /* ----------------------------------------------------------------- TVs */
 
-export function TvPanel({ delay = 0 }: { delay?: number }) {
-  const { entities, callService } = useHa();
-  const tvs = CURATED_TVS.filter((t) => entities[t.remote] || entities[t.player]);
+export function TvPanel({ delay = 0, wide = false, className }: { delay?: number; wide?: boolean; className?: string }) {
+  const { entities } = useHa();
+  const tvs = presentTvs(CURATED_TVS, entities);
   if (tvs.length === 0) return null;
   return (
-    <Panel title="Screens" icon={Tv} accent={C.violet} delay={delay}>
-      <div className="flex flex-col gap-3">
-        {tvs.map((tv) => {
-          const remote = entities[tv.remote];
-          const player = entities[tv.player];
-          const on = remote?.state === "on" || (!!player && !["off", "unavailable", "standby"].includes(player.state));
-          const app = (player?.attributes.app_name as string | undefined) ?? (remote?.attributes.current_activity as string | undefined);
-          const title = player?.attributes.media_title as string | undefined;
-          const r = (service: string, data: Record<string, unknown> = {}) => callService("remote", service, data, { entity_id: tv.remote }).catch(() => {});
-          const key = (command: string) => r("send_command", { command });
-          return (
-            <div key={tv.key} className="rounded-md border border-dx-line bg-white/[0.015] p-3">
-              <div className="flex items-center gap-2">
-                <Dot color={on ? C.violet : C.faint} pulse={player?.state === "playing"} />
-                <span className="flex-1 truncate text-[12.5px] font-semibold text-dx-text">{tv.name}</span>
-                <Switch on={on} color={C.violet} label={`${tv.name} power`} onChange={() => r(on ? "turn_off" : "turn_on")} />
-              </div>
-              <div className="dx-num mt-1 truncate pl-4 text-[11px] text-dx-dim">{on ? [app, title].filter(Boolean).join(" · ") || "on" : "standby"}</div>
-              {on && (
-                <div className="mt-2.5 flex flex-wrap items-center gap-1.5 pl-4">
-                  <Btn onClick={() => key("MEDIA_PLAY_PAUSE")} title="Play / pause">
-                    {player?.state === "playing" ? <Pause size={12} /> : <Play size={12} />}
-                  </Btn>
-                  <Btn onClick={() => key("VOLUME_DOWN")} title="Volume down">
-                    <Volume1 size={12} />
-                  </Btn>
-                  <Btn onClick={() => key("VOLUME_UP")} title="Volume up">
-                    <Volume2 size={12} />
-                  </Btn>
-                  <select
-                    aria-label="Launch app"
-                    value=""
-                    onChange={(e) => e.target.value && r("turn_on", { activity: e.target.value })}
-                    className="rounded-md border border-dx-line bg-dx-raise px-2 py-1 text-[11px] text-dx-dim outline-none"
-                  >
-                    <option value="">Launch app…</option>
-                    {TV_APPS.map((a) => (
-                      <option key={a.name} value={a.activity}>
-                        {a.name}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-              )}
-            </div>
-          );
-        })}
+    <Panel title="TVs" icon={Tv} accent={C.violet} delay={delay} className={className}>
+      <div className={wide ? "grid gap-3 md:grid-cols-2 xl:grid-cols-4" : "flex flex-col gap-3"}>
+        {tvs.map((tv) => (
+          <TvRow key={tv.key} tv={tv} />
+        ))}
       </div>
     </Panel>
+  );
+}
+
+function TvRow({ tv }: { tv: CuratedTv }) {
+  const { entities, callService } = useHa();
+  const { on, available, remoteOk, app, title, playing, key, power, launch } = tvState(tv, entities, callService);
+  const status = !available ? "unreachable" : on ? [app, title].filter(Boolean).join(" · ") || "on" : "standby";
+  return (
+    <div className="rounded-md border border-dx-line bg-white/[0.015] p-3">
+      <div className="flex items-center gap-2">
+        <Dot color={on ? C.violet : C.faint} pulse={playing} />
+        <span className="flex-1 truncate text-[12.5px] font-semibold text-dx-text">{tv.name}</span>
+        <Switch on={on} color={C.violet} label={`${tv.name} power`} onChange={power} />
+      </div>
+      <div className="dx-num mt-1 truncate pl-4 text-[11px] text-dx-dim">
+        {status}
+        {tv.via && <span className="opacity-70"> · via {tv.via}</span>}
+      </div>
+      {on && (
+        <div className="mt-2.5 flex flex-wrap items-center gap-1.5 pl-4">
+          <Btn onClick={() => key("MEDIA_PLAY_PAUSE")} title="Play / pause">
+            {playing ? <Pause size={12} /> : <Play size={12} />}
+          </Btn>
+          <Btn onClick={() => key("VOLUME_DOWN")} title="Volume down">
+            <Volume1 size={12} />
+          </Btn>
+          <Btn onClick={() => key("VOLUME_UP")} title="Volume up">
+            <Volume2 size={12} />
+          </Btn>
+          {remoteOk && (
+            <select
+              aria-label="Launch app"
+              value=""
+              onChange={(e) => e.target.value && launch(e.target.value)}
+              className="rounded-md border border-dx-line bg-dx-raise px-2 py-1 text-[11px] text-dx-dim outline-none"
+            >
+              <option value="">Launch app…</option>
+              {TV_APPS.map((a) => (
+                <option key={a.name} value={a.activity}>
+                  {a.name}
+                </option>
+              ))}
+            </select>
+          )}
+        </div>
+      )}
+    </div>
   );
 }
 

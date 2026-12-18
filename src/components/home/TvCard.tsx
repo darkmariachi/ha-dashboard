@@ -21,48 +21,31 @@ import clsx from "clsx";
 import { CURATED_TVS, TV_APPS, type CuratedTv } from "../../config/curatedHome";
 import { useHa } from "../../ha/HaProvider";
 import { Sheet, SheetSection } from "./Sheet";
+import { presentTvs, tvState, type TvKey } from "../../lib/tv";
 
 const ACCENT = "#5b5bd6";
 const TINT = "#dcdcfa";
 
-/** Key names androidtv_remote's remote.send_command understands. */
-type Key =
-  | "DPAD_UP"
-  | "DPAD_DOWN"
-  | "DPAD_LEFT"
-  | "DPAD_RIGHT"
-  | "DPAD_CENTER"
-  | "BACK"
-  | "HOME"
-  | "VOLUME_UP"
-  | "VOLUME_DOWN"
-  | "VOLUME_MUTE"
-  | "MEDIA_PLAY_PAUSE"
-  | "MEDIA_REWIND"
-  | "MEDIA_FAST_FORWARD";
+type Key = TvKey;
 
 function useTv(tv: CuratedTv) {
   const { entities, callService } = useHa();
-  const remote = entities[tv.remote];
-  const player = entities[tv.player];
-  const on = remote?.state === "on" || (player !== undefined && !["off", "unavailable", "standby"].includes(player.state));
-  const available = remote !== undefined && remote.state !== "unavailable";
-  const app = (player?.attributes.app_name as string | undefined) ?? (remote?.attributes.current_activity as string | undefined);
-  const playing = player?.state === "playing";
-
-  function key(command: Key, hold = false) {
-    navigator.vibrate?.(8);
-    callService("remote", "send_command", hold ? { command, hold_secs: 0.6 } : { command }, { entity_id: tv.remote }).catch(() => {});
-  }
-  function power() {
-    navigator.vibrate?.(12);
-    callService("remote", on ? "turn_off" : "turn_on", {}, { entity_id: tv.remote }).catch(() => {});
-  }
-  function launch(activity: string) {
-    navigator.vibrate?.(12);
-    callService("remote", "turn_on", { activity }, { entity_id: tv.remote }).catch(() => {});
-  }
-  return { on, available, app, playing, key, power, launch };
+  const t = tvState(tv, entities, callService);
+  return {
+    ...t,
+    key(command: Key, hold = false) {
+      navigator.vibrate?.(8);
+      t.key(command, hold);
+    },
+    power() {
+      navigator.vibrate?.(12);
+      t.power();
+    },
+    launch(activity: string) {
+      navigator.vibrate?.(12);
+      t.launch(activity);
+    },
+  };
 }
 
 function RoundButton({
@@ -99,7 +82,7 @@ function RemoteSheet({ tv, onClose }: { tv: CuratedTv; onClose: () => void }) {
   const { on, app, key, power, launch } = useTv(tv);
 
   return (
-    <Sheet title={tv.name} subtitle={on ? (app ? `On · ${app}` : "On") : "Off"} onClose={onClose}>
+    <Sheet title={tv.name} subtitle={[on ? (app ? `On · ${app}` : "On") : "Off", tv.via && `via ${tv.via}`].filter(Boolean).join(" · ")} onClose={onClose}>
       <div className="flex items-center justify-between">
         <RoundButton onClick={power} label={on ? "Turn off" : "Turn on"} accent={!on}>
           <Power size={18} />
@@ -198,7 +181,7 @@ function RemoteSheet({ tv, onClose }: { tv: CuratedTv; onClose: () => void }) {
  */
 export function TvCard({ index = 0 }: { index?: number }) {
   const { entities } = useHa();
-  const tvs = CURATED_TVS.filter((t) => entities[t.remote]);
+  const tvs = presentTvs(CURATED_TVS, entities);
   const [selected, setSelected] = useState(tvs[0]?.key);
   const [remoteOpen, setRemoteOpen] = useState(false);
   const tv = tvs.find((t) => t.key === selected) ?? tvs[0];
@@ -221,7 +204,7 @@ export function TvCard({ index = 0 }: { index?: number }) {
         <div className="min-w-0 flex-1">
           <div className="text-[19px] font-semibold tracking-[-0.3px] text-text">{tv.name}</div>
           <div className="truncate text-[13px] text-text-dim">
-            {!available ? "Unreachable" : on ? (app ? `On · ${app}` : "On") : "Off"}
+            {[!available ? "Unreachable" : on ? (app ? `On · ${app}` : "On") : "Off", tv.via && `via ${tv.via}`].filter(Boolean).join(" · ")}
           </div>
         </div>
         <button

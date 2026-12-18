@@ -204,6 +204,9 @@ export interface CuratedTv {
   player: string;
   /** Shorter label for the TV card's picker chips, which get tight with four TVs. */
   chip?: string;
+  /** What the TV is driven through when it isn't the TV itself — shown
+   * under its name so it's clear the Shield is in the loop. */
+  via?: string;
 }
 
 export const CURATED_TVS: CuratedTv[] = [
@@ -216,21 +219,24 @@ export const CURATED_TVS: CuratedTv[] = [
   },
   {
     key: "andy",
-    name: "Andy's Shield",
+    name: "Andy's room TV",
+    via: "Shield",
     chip: "Andy's",
     remote: "remote.andy_s_room",
     player: "media_player.andys_shield",
   },
   {
     key: "bedroom",
-    name: "Bedroom Shield",
+    name: "Bedroom TV",
+    via: "Shield",
     chip: "Bedroom",
     remote: "remote.bedroom_shield",
     player: "media_player.bedroom_shield",
   },
   {
     key: "backyard",
-    name: "Backyard Shield",
+    name: "Backyard TV",
+    via: "Shield",
     chip: "Backyard",
     remote: "remote.backyard_shield",
     player: "media_player.backyard_shield",
