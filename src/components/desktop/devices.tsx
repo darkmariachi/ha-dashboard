@@ -9,6 +9,7 @@ import { YOUTUBE } from "../../config/youtube";
 import { useHa } from "../../ha/HaProvider";
 import { currentSubscription, disablePush, enablePush, pushSupport, sendTestPush } from "../../lib/push";
 import { useNow } from "../../lib/useNow";
+import { useWaking } from "../../lib/waking";
 import { DAYS, addSpan, dayStarts, hm, mondayStart } from "../devices/screenTime";
 import { useEntityHistory } from "../home/useEntityHistory";
 import { useStateHistory, type StatePoint } from "../home/useStateHistory";
@@ -93,7 +94,8 @@ function FleetRow({ c, index }: { c: CuratedComputer; index: number }) {
   const lastActive = c.idle ? new Date(entities[c.idle.lastActiveEntity]?.state ?? "").getTime() : NaN;
   const temp = tempM ? num(entities[tempM.entityId]) : null;
   const tUnit = tempM ? unitOf(entities[tempM.entityId]) : "";
-  const statusColor = online ? (idle ? C.amber : C.green) : C.faint;
+  const waking = useWaking(c, online);
+  const statusColor = waking.phase !== "idle" ? C.amber : online ? (idle ? C.amber : C.green) : C.faint;
 
   return (
     <tr className="border-b border-dashed border-dx-line text-[12px] last:border-0 hover:bg-white/[0.015]">
@@ -109,9 +111,13 @@ function FleetRow({ c, index }: { c: CuratedComputer; index: number }) {
         </div>
       </td>
       <td className="px-3">
-        <span className="flex items-center gap-1.5 text-[10.5px] font-semibold uppercase tracking-[0.1em]" style={{ color: statusColor }}>
-          <Dot color={statusColor} pulse={online && !idle} />
-          {online ? (c.activity ? c.activity.on : idle ? "Idle" : "Online") : c.activity ? c.activity.off : "Offline"}
+        <span
+          className="flex items-center gap-1.5 text-[10.5px] font-semibold uppercase tracking-[0.1em]"
+          style={{ color: statusColor }}
+          title={waking.message ?? undefined}
+        >
+          <Dot color={statusColor} pulse={waking.busy || (online && !idle)} />
+          {waking.label ? waking.label : online ? (c.activity ? c.activity.on : idle ? "Idle" : "Online") : c.activity ? c.activity.off : "Offline"}
         </span>
       </td>
       <td className="dx-num px-3 text-dx-dim">
@@ -140,10 +146,18 @@ function FleetRow({ c, index }: { c: CuratedComputer; index: number }) {
             .map((a) => {
               const Icon = a.icon ?? (a.when === "offline" ? Power : Moon);
               const confirming = armed === a.label;
+              if (a.when === "offline") {
+                return (
+                  <Btn key={a.label} color={waking.phase === "idle" ? C.green : C.amber} disabled={waking.busy} className="disabled:opacity-90!" title={waking.message ?? undefined} onClick={() => waking.wake(a)}>
+                    {waking.busy ? <Loader2 size={11} className="animate-spin" /> : <Icon size={11} />}
+                    {waking.busy ? <span className="dx-num">{waking.seconds}s</span> : waking.phase === "failed" ? "Retry" : a.label}
+                  </Btn>
+                );
+              }
               return (
                 <Btn
                   key={a.label}
-                  color={confirming ? C.amber : a.when === "offline" ? C.green : undefined}
+                  color={confirming ? C.amber : undefined}
                   onClick={() => {
                     if (a.confirm && !confirming) return setArmed(a.label);
                     setArmed(null);
