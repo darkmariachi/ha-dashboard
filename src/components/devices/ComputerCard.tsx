@@ -1,10 +1,11 @@
-import { Clock, HardDrive, Hourglass, Moon, Power } from "lucide-react";
+import { Clock, HardDrive, Hourglass, Loader2, Moon, Power, TriangleAlert } from "lucide-react";
 import { useEffect, useState } from "react";
 import clsx from "clsx";
 import type { HassEntity } from "home-assistant-js-websocket";
 import type { ComputerAction, ComputerMeter, CuratedComputer } from "../../config/computers";
 import { useHa } from "../../ha/HaProvider";
 import { useNow } from "../../lib/useNow";
+import { useWaking } from "../../lib/waking";
 import { useStateHistory, type StatePoint } from "../home/useStateHistory";
 
 /** How far back to look for when a PC was last on / last in use. */
@@ -202,7 +203,7 @@ function ActionButton({ action }: { action: ComputerAction }) {
       .catch(() => {});
   }
 
-  const Icon = action.icon ?? (action.when === "offline" ? Power : Moon);
+  const Icon = action.icon ?? Moon;
   return (
     <button
       onClick={onClick}
@@ -215,6 +216,28 @@ function ActionButton({ action }: { action: ComputerAction }) {
     >
       <Icon size={15} />
       {sent ? `${action.label} sent` : armed ? `Tap again to ${action.label.toLowerCase()}` : action.label}
+    </button>
+  );
+}
+
+/** Wake: spins until the computer is really online (or didn't make it). */
+function WakeButton({ action, waking }: { action: ComputerAction; waking: ReturnType<typeof useWaking> }) {
+  const { phase, busy, seconds, wake } = waking;
+  const Icon = busy ? Loader2 : (action.icon ?? Power);
+  return (
+    <button
+      onClick={() => {
+        navigator.vibrate?.(12);
+        wake(action);
+      }}
+      disabled={busy}
+      className="pt-btn pt-key flex items-center gap-2 rounded-full px-4 py-2 text-[13px] font-semibold text-text transition-[background-color,color,transform] active:scale-95"
+      style={{ "--acc": ACCENT, background: "var(--chip-off)" } as React.CSSProperties}
+    >
+      <Icon size={15} className={busy ? "animate-spin" : undefined} />
+      <span className="tabular-nums">
+        {phase === "waking" ? `Waking… ${seconds}s` : phase === "starting" ? `Starting up… ${seconds}s` : phase === "failed" ? "Try again" : action.label}
+      </span>
     </button>
   );
 }
@@ -233,7 +256,8 @@ export function ComputerCard({ computer, index }: { computer: CuratedComputer; i
   const online = isLive(entities[computer.onlineEntity]) && ping?.state !== "off";
   const activity = computer.activity;
   const active = activity ? entities[activity.entityId]?.state === "on" : online;
-  const pillText = activity ? (active ? activity.on : activity.off) : online ? "Online" : "Offline";
+  const waking = useWaking(computer, online);
+  const pillText = waking.label ? waking.label : activity ? (active ? activity.on : activity.off) : online ? "Online" : "Offline";
   const badges = (computer.badges ?? []).filter((b) => entities[b.entityId]?.state === "on");
   const idle = online && computer.idle && entities[computer.idle.entityId]?.state === "on";
   const idleFor = idle ? formatFact(entities[computer.idle!.lastActiveEntity], "since", now) : null;
@@ -258,9 +282,9 @@ export function ComputerCard({ computer, index }: { computer: CuratedComputer; i
         {configured && (
           <span className="flex items-center gap-1.5 text-xs font-semibold text-text-dim">
             <span
-              className="h-2 w-2 rounded-full"
+              className={clsx("h-2 w-2 rounded-full", waking.busy && "animate-pulse")}
               style={{
-                background: active ? ONLINE : "#9aa1b5",
+                background: waking.busy ? WARN : active ? ONLINE : "#9aa1b5",
                 boxShadow: active ? `0 0 0 3px ${ONLINE}33` : undefined,
               }}
             />
@@ -291,7 +315,18 @@ export function ComputerCard({ computer, index }: { computer: CuratedComputer; i
             </div>
           )}
 
-          {(activity ? !active : !online) && <DownSince computer={computer} now={now} />}
+          {waking.message ? (
+            <div role="status" className="flex items-center gap-1.5 text-[13px] text-text-dim">
+              {waking.busy ? (
+                <Loader2 size={14} className="shrink-0 animate-spin" />
+              ) : (
+                <TriangleAlert size={14} className="shrink-0" style={{ color: WARN }} />
+              )}
+              {waking.message}
+            </div>
+          ) : (
+            (activity ? !active : !online) && <DownSince computer={computer} now={now} />
+          )}
 
           {badges.length > 0 && (
             <div className="flex flex-wrap gap-1.5">
@@ -332,9 +367,13 @@ export function ComputerCard({ computer, index }: { computer: CuratedComputer; i
 
           {actions.length > 0 && (
             <div className="flex gap-2">
-              {actions.map((a) => (
-                <ActionButton key={a.entityId} action={a} />
-              ))}
+              {actions.map((a) =>
+                a.when === "offline" ? (
+                  <WakeButton key={a.entityId} action={a} waking={waking} />
+                ) : (
+                  <ActionButton key={a.entityId} action={a} />
+                ),
+              )}
             </div>
           )}
         </>
