@@ -70,6 +70,7 @@ export const CURATED_ROOMS: CuratedRoom[] = [
     illustration: "livingRoom",
     lights: "light.living_room",
     toggles: [
+      { entityId: "switch.pod_lights", label: "Pods", icon: Lightbulb },
       { entityId: "switch.living_room_candelabra", label: "Candelabra", icon: Sparkles },
       { entityId: "switch.living_room_entrance_light", label: "Entrance", icon: Lightbulb },
       { entityId: "switch.living_room_flood", label: "Flood", icon: Lightbulb },
